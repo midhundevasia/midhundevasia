@@ -2074,7 +2074,9 @@ body.minimal main {
       scrollbar-width: none;
 
       &::-webkit-scrollbar { display: none; }
-      a { min-height: 44px; padding: 0 12px; i { display: none; } }
+      a { min-height: 44px; padding: 0 9px; i { display: none; } }
+
+    @media (max-width: 360px) { a { padding: 0 6px; font-size: 0.82rem; } }
     }
   }
 }
@@ -2255,6 +2257,34 @@ body.minimal main {
 // ============================================
 // EVENTS - view toggle + list view
 // ============================================
+
+// year switcher above the events views
+.year-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+
+    &:hover { background: var(--surface); color: var(--heading); text-decoration: none; }
+    &.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    &:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  }
+}
 
 .view-toggle {
   display: inline-flex;

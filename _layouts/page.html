@@ -10,6 +10,8 @@ layout: default
   </header>
   {%- endunless -%}
 
+  {%- if page.events_year -%}{%- include year-nav.html -%}{%- endif -%}
+
   <div class="post-content">
     {{ content }}
   </div>
