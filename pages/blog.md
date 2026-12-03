@@ -1,6 +1,7 @@
 ---
 layout: page
-title: Writing
+title: Blog
+description: Notes on software, open source, running and cycling by Midhun Devasia.
 subtitle: Notes on software, open source and the odd long run.
 permalink: /blog
 narrow: true

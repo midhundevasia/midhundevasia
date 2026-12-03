@@ -23,7 +23,7 @@ title: Midhun Devasia
 header: Midhun Devasia
 email: hi@midhundev.asia
 description: >- # this means to ignore newlines until "baseurl:"
-  Open Source Enthusiast
+  Midhun Devasia is a software writer and open source enthusiast building with PHP and Go, and running and cycling in his spare time.
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://midhundev.asia" # the base hostname & protocol for your site, e.g. http://example.com
 twitter_username: imidhundevasia
@@ -39,6 +39,7 @@ plugins:
   - jekyll-feed
   - jekyll-avatar
   - jekyll-seo-tag
+  - jekyll-sitemap
   # - jekyll-github-repos
 
 google_analytics: G-K62LD0WLS8
@@ -50,11 +51,18 @@ header_pages:
   - pages/projects.md
   - pages/blog.md
 
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/images/share.png
+
 safe: true
 whitelist:
   - jekyll-feed
   - jekyll-avatar
   - jekyll-seo-tag
+  - jekyll-sitemap
   # - jekyll-github-repos
 
 # Exclude from processing.
