@@ -1,8 +1,13 @@
 {%- assign path = page.url -%}
+{%- assign year_pages = site.pages | where_exp: "p", "p.events_year" | sort: "events_year" | reverse -%}
+{%- assign events_url = year_pages.first.url -%}
+{%- assign this_year = site.time | date: "%Y" | plus: 0 -%}
+{%- for p in year_pages -%}{%- if p.events_year == this_year -%}{%- assign events_url = p.url -%}{%- endif -%}{%- endfor -%}
 {%- assign nav_projects = false -%}{%- assign nav_blog = false -%}{%- assign nav_interests = false -%}{%- assign nav_events = false -%}
 {%- if path contains "/projects" -%}{%- assign nav_projects = true -%}
 {%- elsif path contains "/blog" or page.layout == "post" -%}{%- assign nav_blog = true -%}
 {%- elsif path contains "/interests" or path contains "/marathon" or path contains "/cycling" or path contains "/art" -%}{%- assign nav_interests = true -%}
+{%- elsif path contains "/about" -%}{%- assign nav_about = true -%}
 {%- elsif path contains "/events" -%}{%- assign nav_events = true -%}
 {%- endif -%}
 <header class="site-top" role="banner">
@@ -13,10 +18,11 @@
         <span>{{ site.title }}</span>
       </a>
       <nav class="sh-nav" aria-label="Main">
+        <a href="/about"{% if nav_about %} class="active" aria-current="page"{% endif %}><i class="bi bi-person" aria-hidden="true"></i>About</a>
         <a href="/projects"{% if nav_projects %} class="active" aria-current="page"{% endif %}><i class="bi bi-code-slash" aria-hidden="true"></i>Projects</a>
         <a href="/blog"{% if nav_blog %} class="active" aria-current="page"{% endif %}><i class="bi bi-pencil" aria-hidden="true"></i>Blog</a>
         <a href="/interests"{% if nav_interests %} class="active" aria-current="page"{% endif %}><i class="bi bi-palette" aria-hidden="true"></i>Interests</a>
-        <a href="/events/2026"{% if nav_events %} class="active" aria-current="page"{% endif %}><i class="bi bi-calendar-event" aria-hidden="true"></i>2026</a>
+        <a href="{{ events_url }}"{% if nav_events %} class="active" aria-current="page"{% endif %}><i class="bi bi-calendar-event" aria-hidden="true"></i>Events</a>
       </nav>
     </div>
   </div>

@@ -1,0 +1,8 @@
+{%- assign year_pages = site.pages | where_exp: "p", "p.events_year" | sort: "events_year" | reverse -%}
+{%- if year_pages.size > 1 -%}
+<nav class="year-nav" aria-label="Events by year">
+  {%- for p in year_pages -%}
+  <a href="{{ p.url }}"{% if p.url == page.url %} class="active" aria-current="page"{% endif %}>{{ p.events_year }}</a>
+  {%- endfor -%}
+</nav>
+{%- endif -%}

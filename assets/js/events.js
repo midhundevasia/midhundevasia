@@ -161,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function createMonthView(month, events, today) {
-        const first = dayjs().year(year).month(month).startOf('month');
+        const first = dayjs(new Date(year, month, 1));
         const monthView = document.createElement('ul');
         monthView.className = 'calendar-month';
 
