@@ -1,34 +1,22 @@
 ---
 layout: page
 title: Projects
+subtitle: Open-source work and experiments, most recently updated first.
 permalink: /projects
+narrow: true
 ---
 
-<div class="projects-container">
+<div class="list-page">
   {% assign sorted_repos = site.data.github_repos | sort: "updated_at" | reverse %}
   {% for repo in sorted_repos %}
-  <div class="project-card">
-    <div class="project-header">
-      <h3 class="project-title">
-        <a href="/projects/{{ repo.name }}">{{ repo.name }}</a>
-      </h3>
-      <div class="project-meta">
-        {% if repo.language %}
-        <span class="badge badge-language">{{ repo.language }}</span>
-        {% endif %}
-        {% if repo.stars > 0 %}
-        <span class="badge badge-stars">⭐ {{ repo.stars }}</span>
-        {% endif %}
-      </div>
-    </div>
-    
-    <p class="project-description">{{ repo.desc }}</p>
-    
-    <div class="project-footer">
-      <small class="text-muted">Updated: {{ repo.updated_at }}</small>
-      <a href="/projects/{{ repo.name }}" class="btn btn-sm btn-primary">view details</a>
-      <a href="{{ repo.url }}" class="btn btn-sm btn-outline" target="_blank">github</a>
-    </div>
-  </div>
+  <a class="list-row" href="/projects/{{ repo.name }}">
+    <span class="list-date">{{ repo.updated_at | date: "%b %Y" }}</span>
+    <span class="list-main">
+      <span class="list-title">{{ repo.name }}</span>
+      {% if repo.desc and repo.desc != "" %}<span class="list-desc">{{ repo.desc | strip | truncate: 110 }}</span>{% endif %}
+    </span>
+    <span class="list-tag">{{ repo.language }}{% if repo.stars > 0 %} · ★ {{ repo.stars }}{% endif %}</span>
+  </a>
   {% endfor %}
+  <p class="list-foot">More on <a href="https://github.com/{{ site.github_username }}" target="_blank">GitHub</a></p>
 </div>
