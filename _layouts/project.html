@@ -5,43 +5,32 @@ layout: page
 {% assign repo = site.data.github_repos | where: "name", page.project_name | first %}
 
 <div class="project-detail">
+  <a class="back-link" href="/projects">← Projects</a>
+
   <div class="project-detail-header">
     <h1>{{ page.project_name }}</h1>
-    <p class="project-detail-desc">{{ repo.desc }}</p>
-    
-    <div class="project-detail-meta">
-      {% if repo.language %}
-      <span class="meta-item">
-        <strong>Language:</strong> {{ repo.language }}
-      </span>
-      {% endif %}
-      <span class="meta-item">
-        <strong>Created:</strong> {{ repo.created_at }}
-      </span>
-      <span class="meta-item">
-        <strong>Updated:</strong> {{ repo.updated_at }}
-      </span>
-      {% if repo.stars > 0 %}
-      <span class="meta-item">
-        <strong>⭐ Stars:</strong> {{ repo.stars }}
-      </span>
-      {% endif %}
-    </div>
-    
+    {%- if repo.desc and repo.desc != "" -%}<p class="project-detail-desc">{{ repo.desc | strip }}</p>{%- endif -%}
+
+    <dl class="project-detail-meta">
+      {%- if repo.language -%}<div><dt>Language</dt><dd>{{ repo.language }}</dd></div>{%- endif -%}
+      <div><dt>Created</dt><dd>{{ repo.created_at | date: "%b %Y" }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ repo.updated_at | date: "%b %Y" }}</dd></div>
+      {%- if repo.stars > 0 -%}<div><dt>Stars</dt><dd>★ {{ repo.stars }}</dd></div>{%- endif -%}
+    </dl>
+
     <div class="project-detail-actions">
-      <a href="{{ repo.url }}" class="btn btn-primary" target="_blank">view on github</a>
-      <a href="/projects" class="btn btn-secondary">back to projects</a>
+      <a href="{{ repo.url }}" class="btn btn-primary" target="_blank">View on GitHub ↗</a>
     </div>
   </div>
 
   <div class="project-detail-content">
     <div id="readme-content" class="readme-body">
       {% if repo.readme_content and repo.readme_content != "" %}
-        {{ repo.readme_content | markdownify }}
+        {{ repo.readme_content | markdownify | replace: "<h3", "<h4" | replace: "</h3>", "</h4>" | replace: "<h2", "<h3" | replace: "</h2>", "</h3>" | replace: "<h1", "<h2" | replace: "</h1>", "</h2>" }}
       {% else %}
-        <div style="text-align: center; padding: 40px; color: #808080;">
+        <div style="text-align: center; padding: 40px; color: var(--muted);">
           <p>No README found for this project.</p>
-          <p><a href="{{ repo.url }}" target="_blank" style="color: #00dd88;">View on GitHub</a></p>
+          <p><a href="{{ repo.url }}" target="_blank" style="color: var(--accent);">View on GitHub</a></p>
         </div>
       {% endif %}
     </div>

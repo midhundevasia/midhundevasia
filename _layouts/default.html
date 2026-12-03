@@ -2,10 +2,10 @@
 <html lang="{{ page.lang | default: site.lang | default: "en" }}">
   {%- include head.html -%}
   <body>
+    <a class="skip-link" href="#content">Skip to content</a>
     {%- include header.html -%}
 
-    <!-- Main Content -->
-    <main aria-label="Content" role="main" class="container py-5">
+    <main id="content" aria-label="Content" role="main" class="page-main">
       {{ content }}
     </main>
 

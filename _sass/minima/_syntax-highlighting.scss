@@ -2,11 +2,13 @@
  * Syntax highlighting styles
  */
 .highlight {
-  background: #2a2a2a;
+  background: var(--code-bg);
+  color: #e9e3d3;
+  border-radius: 8px;
   @extend %vertical-rhythm;
 
   .highlighter-rouge & {
-    background: #1a1a1a;
+    background: var(--code-bg);
   }
 
   .c     { color: #808080; font-style: italic } // Comment

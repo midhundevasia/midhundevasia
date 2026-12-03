@@ -1,4 +1,12 @@
 # Events for 2026
+#
+# Each event takes:
+#   date:  YYYY-MM-DD
+#   title: shown in the calendar
+#   link:  the event's own website
+#   attending: (optional) true if you take part. Shows "I'm attending" before the date and "Attended" after it.
+#   blog:  (optional) path to your own post about taking part, e.g. /running/2026/my-story
+#          A "My story" button appears next to the event when this is set.
 
 - date: 2026-01-25 
   title: 🚴‍♂️ Velo a’ Ooty 2026 – The Classic Route Returns! 🚴‍♀️

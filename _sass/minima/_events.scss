@@ -7,15 +7,15 @@
 .event {
     margin-bottom: 15px;
     padding: 12px 16px;
-    border-left: 3px solid #00dd88;
-    background-color: rgba(0, 221, 136, 0.08);
+    border-left: 3px solid var(--accent);
+    background-color: var(--surface);
     border-radius: 4px;
     transition: all 0.2s ease;
 }
 
 .event:hover {
-    background-color: rgba(0, 221, 136, 0.12);
-    border-left-color: #ffdd00;
+    background-color: var(--surface);
+    border-left-color: var(--hover);
 }
 
 .calendar-month {
@@ -32,27 +32,27 @@
     box-sizing: border-box;
     padding: 10px 6px;
     text-align: center;
-    border: 1px solid #333333;
+    border: 1px solid var(--border-strong);
     border-radius: 4px;
     cursor: pointer;
     font-size: 12px;
     background-color: transparent;
-    color: #c0c0c0;
+    color: var(--text);
     transition: all 0.2s ease;
     font-weight: 500;
     margin: 0;
 }
 
 .calendar-day:hover {
-    border-color: #00dd88;
-    background-color: rgba(0, 221, 136, 0.1);
-    color: #00dd88;
+    border-color: var(--accent);
+    background-color: var(--surface);
+    color: var(--accent);
 }
 
 .calendar-day.today {
-    border-color: #00dd88;
-    background-color: rgba(0, 221, 136, 0.15);
-    color: #ffffff;
+    border-color: var(--accent);
+    background-color: var(--surface);
+    color: var(--heading);
     font-weight: 700;
 }
 
@@ -62,13 +62,13 @@
 }
 
 .faded a {
-    color: #555555;
+    color: var(--muted);
     text-decoration: line-through;
 }
 
 .event-marker.faded {
-    background-color: #555555;
-    color: #c0c0c0;
+    background-color: var(--muted);
+    color: var(--text);
     text-decoration: line-through;
 }
 
@@ -93,28 +93,17 @@
 }
 
 .list-group-item.faded * {
-    color: #666666;
+    color: var(--muted);
 }
 
 .event-marker {
-    background-color: #00dd88;
-    color: #0f0f0f;
+    background-color: var(--accent);
+    color: var(--on-accent);
     font-weight: bold;
     border-radius: 3px;
     padding: 2px 6px;
     font-size: 10px;
     display: inline-block;
-}
-
-h3 {
-    margin-bottom: 0;
-    color: #ffffff;
-    font-size: 1rem;
-    margin-bottom: 15px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #1a5c3a;
 }
 
 .event-container {
@@ -124,7 +113,7 @@ h3 {
 
 .event-item {
     margin-bottom: 10px;
-    color: #c0c0c0;
+    color: var(--text);
     font-size: 0.75rem;
     line-height: 1.5;
 }
@@ -136,7 +125,7 @@ h3 {
 
 .upcoming-event,
 .current-day-event a {
-    color: #ffdd00;
+    color: var(--hover);
     font-weight: 600;
 }
 
@@ -181,10 +170,6 @@ h3 {
         width: 25%;
         padding: 8px 4px;
         font-size: 11px;
-    }
-    
-    h3 {
-        font-size: 1rem;
     }
     
     .event {

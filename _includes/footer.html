@@ -1,14 +1,14 @@
-<footer class="site-footer" role="contentinfo">
-    <div class="container">
-        <div class="row">
-            <div class="col-12 text-center">
-                &copy; {{ 'now' | date: "%Y" }} &nbsp; 
-                {%- if site.author -%}
-                  {{ site.author | escape }}
-                {%- else -%}
-                  {{ site.title | escape }}
-                {%- endif -%}
-            </div>
-        </div>
+<footer class="site-bottom" role="contentinfo">
+  <div class="col-wrap">
+    <div class="sb-inner">
+      <span class="sb-copy">&copy; {{ 'now' | date: "%Y" }} {% if site.author %}{{ site.author | escape }}{% else %}{{ site.title | escape }}{% endif %}</span>
+      <div class="sb-social">{%- include social.html -%}</div>
     </div>
+  </div>
 </footer>
+
+<button class="theme-toggle" type="button" aria-label="Switch between light and dark theme" title="Switch theme">
+  <i class="bi bi-moon-stars-fill icon-moon" aria-hidden="true"></i>
+  <i class="bi bi-sun-fill icon-sun" aria-hidden="true"></i>
+</button>
+<script src="{{ '/assets/js/site.js' | relative_url }}"></script>
