@@ -3,6 +3,7 @@ layout: page
 title: Projects
 subtitle: Open-source work and experiments, most recently updated first.
 permalink: /projects
+description: Open-source projects and experiments by Midhun Devasia, including FineMCP, a Go framework for MCP servers and clients.
 narrow: true
 ---
 

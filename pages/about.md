@@ -3,6 +3,7 @@ layout: page
 title: About
 subtitle: A software writer who builds, runs and rides.
 permalink: /about/
+description: About Midhun Devasia, a software writer and open source enthusiast who builds with PHP and Go, runs marathons and rides long distances.
 narrow: true
 ---
 
