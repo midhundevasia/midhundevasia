@@ -1,0 +1,231 @@
+---
+learn: true
+title: "What's new in PHP 8.x"
+summary: A version-by-version tour of PHP 8.0 to 8.5, with code, plus the questions interviewers actually ask.
+section: PHP
+level: Intermediate
+tags: [php, php8, language, interview]
+order: 10
+updated: 2026-12-04
+sitemap: false
+---
+{% raw %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>What's new in PHP 8.x</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/learn/learn.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="l-top"><a href="/learn/">← All topics</a><span>PHP</span></div>
+<div class="l-wrap">
+  <nav class="l-toc" id="toc" aria-label="On this page" hidden><strong>On this page</strong><ol></ol></nav>
+  <article id="main">
+    <h1>What's new in PHP 8.x</h1>
+    <p class="l-meta"><span>Updated Dec 4, 2026</span><span>·</span><span>10 min read</span><span>·</span><span>Intermediate</span></p>
+    <p class="l-lead">PHP 8 changed the language more than any release since 5.3: a real type system, expressive syntax and a JIT. This is the short version of every release from 8.0 to 8.5.</p>
+
+    <div class="note"><p><strong>Check before relying on it.</strong> Written from memory of the release notes. Confirm edge cases on <a href="https://www.php.net/releases/">php.net/releases</a> and the <a href="https://www.php.net/manual/en/migration84.php">migration guides</a> before quoting them in an interview.</p></div>
+
+    <h2 id="overview">At a glance</h2>
+    <table>
+      <thead><tr><th>Version</th><th>Released</th><th>Headline features</th></tr></thead>
+      <tbody>
+        <tr><td>8.0</td><td>Nov 2020</td><td>Named arguments, attributes, constructor promotion, union types, <code>match</code>, nullsafe <code>?-&gt;</code>, JIT</td></tr>
+        <tr><td>8.1</td><td>Nov 2021</td><td>Enums, <code>readonly</code> properties, first-class callables, <code>never</code>, fibers, <code>new</code> in initializers</td></tr>
+        <tr><td>8.2</td><td>Dec 2022</td><td><code>readonly</code> classes, DNF types, standalone <code>null</code>/<code>false</code>/<code>true</code>, dynamic properties deprecated</td></tr>
+        <tr><td>8.3</td><td>Nov 2023</td><td>Typed class constants, <code>#[\Override]</code>, <code>json_validate()</code>, dynamic constant fetch</td></tr>
+        <tr><td>8.4</td><td>Nov 2024</td><td>Property hooks, asymmetric visibility, <code>new</code> without parentheses, <code>array_find()</code> family, lazy objects</td></tr>
+        <tr><td>8.5</td><td>Nov 2025</td><td>Pipe operator <code>|&gt;</code>, URI extension, <code>clone</code> with, <code>#[\NoDiscard]</code>, <code>array_first()</code>/<code>array_last()</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="php80">PHP 8.0</h2>
+    <h3>Named arguments</h3>
+<pre><code>function connect(string $host, int $port = 3306, bool $ssl = false) {}
+
+connect(host: 'db.local', ssl: true);   // skip $port, order no longer matters</code></pre>
+
+    <h3>Constructor property promotion</h3>
+<pre><code>class User
+{
+    public function __construct(
+        public readonly int $id,        // readonly needs 8.1
+        private string $email,
+    ) {}
+}</code></pre>
+
+    <h3>Union types, <code>mixed</code> and <code>static</code></h3>
+<pre><code>function parse(int|string $id): int|false { /* ... */ }</code></pre>
+
+    <h3><code>match</code> expression</h3>
+    <p>Strict comparison (<code>===</code>), returns a value, no fall-through, and throws <code>UnhandledMatchError</code> if nothing matches.</p>
+<pre><code>$label = match (true) {
+    $score &gt;= 90 =&gt; 'A',
+    $score &gt;= 75 =&gt; 'B',
+    default      =&gt; 'C',
+};</code></pre>
+
+    <h3>Nullsafe operator, attributes, string helpers</h3>
+<pre><code>$country = $user?-&gt;getAddress()?-&gt;country;   // null if any link is null
+
+#[Route('/users', methods: ['GET'])]            // native attributes replace docblock annotations
+public function list() {}
+
+str_contains('hello', 'ell');    // true
+str_starts_with('hello', 'he');  // true
+str_ends_with('hello', 'lo');    // true</code></pre>
+
+    <h3>Other changes worth knowing</h3>
+    <ul>
+      <li><code>throw</code> is an expression: <code>$x = $y ?? throw new Exception();</code></li>
+      <li>Saner string-to-number comparison: <code>0 == "abc"</code> is now <code>false</code>.</li>
+      <li>Most engine warnings became exceptions (<code>TypeError</code>, <code>ValueError</code>).</li>
+      <li>The JIT arrived. It helps CPU-bound code far more than typical request/response apps.</li>
+      <li><code>WeakMap</code>, the <code>Stringable</code> interface, trailing comma in parameter lists, <code>catch (Exception)</code> without a variable.</li>
+    </ul>
+
+    <h2 id="php81">PHP 8.1</h2>
+    <h3>Enums</h3>
+<pre><code>enum Status: string
+{
+    case Draft     = 'draft';
+    case Published = 'published';
+
+    public function label(): string
+    {
+        return ucfirst($this-&gt;value);
+    }
+}
+
+Status::from('draft');        // Status::Draft, throws ValueError if unknown
+Status::tryFrom('nope');      // null
+Status::cases();              // all cases</code></pre>
+
+    <h3>Readonly properties and first-class callables</h3>
+<pre><code>class Money { public function __construct(public readonly int $amount) {} }
+
+$len = strlen(...);                      // a Closure from any callable
+$fn  = $service-&gt;handle(...);</code></pre>
+
+    <h3>More 8.1</h3>
+    <ul>
+      <li><code>never</code> return type for functions that always throw or exit.</li>
+      <li><code>new</code> in initializers: <code>public function __construct(private Logger $l = new NullLogger()) {}</code></li>
+      <li>Pure intersection types: <code>Countable&amp;Iterator</code>.</li>
+      <li><strong>Fibers</strong>: low-level cooperative concurrency, the building block behind async libraries.</li>
+      <li><code>array_is_list()</code>, <code>0o17</code> octal literals, array unpacking with string keys, <code>final</code> class constants.</li>
+    </ul>
+
+    <h2 id="php82">PHP 8.2</h2>
+<pre><code>readonly class Point
+{
+    public function __construct(public int $x, public int $y) {}   // every property is readonly
+}
+
+function render((Countable&amp;Traversable)|array $items): void {}  // DNF types
+
+function ok(): true { return true; }                            // standalone true / false / null</code></pre>
+    <ul>
+      <li><strong>Dynamic properties are deprecated.</strong> Declare properties, or add <code>#[\AllowDynamicProperties]</code>. A common migration chore.</li>
+      <li>Constants allowed in traits. <code>#[\SensitiveParameter]</code> hides secrets from stack traces.</li>
+      <li>New Random extension (<code>Random\Randomizer</code>), <code>mysqli::execute_query()</code>.</li>
+    </ul>
+
+    <h2 id="php83">PHP 8.3</h2>
+<pre><code>class Config
+{
+    public const string ENV = 'prod';        // typed class constants
+}
+
+class Child extends Base
+{
+    #[\Override]                             // error if the parent has no such method
+    public function run(): void {}
+}
+
+json_validate('{"a":1}');                    // true, without decoding it
+
+$name = 'ENV';
+echo Config::{$name};                        // dynamic class constant fetch</code></pre>
+
+    <h2 id="php84">PHP 8.4</h2>
+    <h3>Property hooks</h3>
+    <p>Computed or validated properties without boilerplate getters and setters.</p>
+<pre><code>class User
+{
+    public string $fullName {
+        get =&gt; $this-&gt;first . ' ' . $this-&gt;last;
+    }
+
+    public string $email {
+        set (string $value) {
+            if (!str_contains($value, '@')) throw new ValueError('bad email');
+            $this-&gt;email = strtolower($value);
+        }
+    }
+
+    public function __construct(public string $first, public string $last, string $email) {
+        $this-&gt;email = $email;
+    }
+}</code></pre>
+
+    <h3>Asymmetric visibility</h3>
+<pre><code>class Order
+{
+    public private(set) string $status = 'new';   // read anywhere, write only inside the class
+}</code></pre>
+
+    <h3>More 8.4</h3>
+<pre><code>$u = new User('A', 'B', 'a@b.c')-&gt;fullName;           // no wrapping parentheses needed
+
+array_find($items, fn($i) =&gt; $i-&gt;id === 5);           // first match or null
+array_any($items, fn($i) =&gt; $i-&gt;active);              // bool
+array_all($items, fn($i) =&gt; $i-&gt;valid);               // bool</code></pre>
+    <ul>
+      <li>Lazy objects (used by ORMs and containers), <code>#[\Deprecated]</code> for your own code.</li>
+      <li>Implicitly nullable parameter types (<code>Foo $x = null</code>) are deprecated: write <code>?Foo $x = null</code>.</li>
+      <li>New spec-compliant HTML5 parser in the DOM extension (<code>Dom\HTMLDocument</code>).</li>
+    </ul>
+
+    <h2 id="php85">PHP 8.5</h2>
+<pre><code>$slug = ' Hello World '
+    |&gt; trim(...)
+    |&gt; strtolower(...)
+    |&gt; fn($s) =&gt; str_replace(' ', '-', $s);          // pipe operator: left value feeds the right callable
+
+$moved = clone($point, ['x' =&gt; 10]);                 // clone with changed properties (great for readonly)
+
+#[\NoDiscard]
+function save(): bool { /* ... */ }                  // warns if the return value is ignored
+
+array_first([3, 4, 5]);   // 3
+array_last([3, 4, 5]);    // 5</code></pre>
+    <p>8.5 also ships a built-in <strong>URI extension</strong> that parses URLs by the RFC rules.</p>
+
+    <h2 id="upgrade">Upgrading checklist</h2>
+    <ul>
+      <li>Run <a href="https://github.com/rectorphp/rector">Rector</a> with the PHP set rules to automate most syntax upgrades.</li>
+      <li>Run static analysis (PHPStan or Psalm) at a higher level: the stricter engine turns hidden bugs into errors.</li>
+      <li>Search for dynamic properties (8.2), implicit nullable types (8.4) and removed/deprecated functions.</li>
+      <li>Run the tests with <code>error_reporting(E_ALL)</code> and fail on deprecations in CI.</li>
+    </ul>
+
+    <h2 id="interview">Interview questions</h2>
+    <details><summary>Difference between <code>match</code> and <code>switch</code>?</summary><p><code>match</code> is an expression that returns a value, compares strictly, has no fall-through and throws <code>UnhandledMatchError</code> when nothing matches. <code>switch</code> is a statement, compares loosely and falls through without <code>break</code>.</p></details>
+    <details><summary>When would you use an enum instead of class constants?</summary><p>When a value must be one of a closed set. Enums are real types, so type declarations reject invalid values, <code>from()</code>/<code>tryFrom()</code> convert from storage, and they can have methods and implement interfaces.</p></details>
+    <details><summary><code>readonly</code> property vs. a private property with only a getter?</summary><p>A readonly property can be set once, from inside the class scope, and then never changes, enforced by the engine. It removes getter boilerplate and gives immutability guarantees. Cloning with changes needed workarounds until 8.5's <code>clone</code> with.</p></details>
+    <details><summary>What do property hooks replace?</summary><p>Boilerplate getters and setters, and magic <code>__get</code>/<code>__set</code>. Hooks keep the public property API and add validation or computed values, and interfaces can now require properties.</p></details>
+    <details><summary>What does the JIT actually improve?</summary><p>CPU-bound work such as number crunching and long loops. Typical web requests spend their time on I/O and the framework, so the gain is small. OPcache matters far more.</p></details>
+    <details><summary>Why did <code>0 == "abc"</code> change in PHP 8?</summary><p>The old rule cast the string to a number (<code>0</code>), so it was true. PHP 8 compares a number with a non-numeric string as strings, so it is false. This removes a class of surprising bugs.</p></details>
+  </article>
+</div>
+<script src="/learn/learn.js"></script>
+</body>
+</html>{% endraw %}

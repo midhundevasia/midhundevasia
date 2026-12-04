@@ -1,0 +1,50 @@
+---
+# HOW TO ADD A TOPIC
+#   1. mkdir learn/<topic-slug>  and copy this file to learn/<topic-slug>/index.html
+#   2. fill in the front matter below. That is all: /learn/ lists it automatically.
+#   3. the page is plain HTML. Style it however you like, or reuse /learn/learn.css and /learn/learn.js.
+#
+# Keep the {% raw %} ... {% endraw %} pair around the body: it stops Jekyll treating
+# code samples that contain double curly braces as template tags.
+learn: true                # marker: puts the page in the /learn/ index
+title: Topic title
+summary: One or two sentences shown on the index.
+section: PHP               # groups the index (PHP, Messaging, Databases, Go, Interview...)
+level: Beginner            # optional: Beginner / Intermediate / Advanced
+tags: [php, reference]     # optional: searchable, shown as pills
+order: 10                  # optional: sort inside a section, lowest first
+updated: 2026-12-04        # optional: shown on the index
+sitemap: false             # keeps it out of sitemap.xml
+---
+{% raw %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Topic title</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/learn/learn.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="l-top"><a href="/learn/">← All topics</a><span>Section name</span></div>
+<div class="l-wrap">
+  <nav class="l-toc" id="toc" aria-label="On this page" hidden><strong>On this page</strong><ol></ol></nav>
+  <article id="main">
+    <h1>Topic title</h1>
+    <p class="l-meta"><span>Updated Dec 4, 2026</span><span>·</span><span>8 min read</span></p>
+    <p class="l-lead">A one-paragraph summary of what the reader will get.</p>
+
+    <h2 id="first">First section</h2>
+    <p>Text. Use <code>inline code</code>.</p>
+<pre><code>echo "code block";</code></pre>
+
+    <div class="note"><p><strong>Note.</strong> Callouts: .note, .tip, .warn</p></div>
+  </article>
+</div>
+<script src="/learn/learn.js"></script>
+</body>
+</html>{% endraw %}

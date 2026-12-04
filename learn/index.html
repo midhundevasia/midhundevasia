@@ -1,0 +1,89 @@
+---
+title: Learn
+permalink: /learn/
+sitemap: false
+---
+{%- comment -%}
+  Private study notes. Not linked from the site menu or pages, left out of the sitemap, marked noindex.
+  Every page with `learn: true` in its front matter shows up here automatically (see _learn_template/).
+{%- endcomment -%}
+{%- assign topics = site.pages | where_exp: "p", "p.learn" | sort: "title" -%}
+{%- assign groups = topics | group_by: "section" | sort: "name" -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Learn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/learn/learn.css">
+</head>
+<body>
+<a class="skip" href="#list">Skip to topics</a>
+<div class="l-top"><span>Notes &amp; references</span><span>{{ topics.size }} topic{% if topics.size != 1 %}s{% endif %}</span></div>
+<main class="l-wrap">
+  <div>
+    <header class="l-hero">
+      <h1>Learn</h1>
+      <p>Tutorials and cheat sheets for study, interview prep and day-to-day reference.</p>
+    </header>
+
+    <div class="l-tools" role="search">
+      <input id="q" class="l-search" type="search" placeholder="Search topics, tags…" aria-label="Search topics" autocomplete="off">
+      <button type="button" class="l-chip" data-section="" aria-pressed="true">All</button>
+      {%- for g in groups -%}
+      <button type="button" class="l-chip" data-section="{{ g.name | escape }}" aria-pressed="false">{{ g.name }}</button>
+      {%- endfor -%}
+    </div>
+
+    <div id="list">
+      {%- for g in groups -%}
+      <section class="l-group" data-section="{{ g.name | escape }}">
+        <h2>{{ g.name }}</h2>
+        {%- assign items = g.items | sort: "order" -%}
+        {%- for p in items -%}
+        <a class="l-card" href="{{ p.url }}" data-search="{{ p.title | downcase | escape }} {{ p.summary | downcase | escape }} {{ p.tags | join: ' ' | downcase | escape }}">
+          <span class="l-title">{{ p.title }}</span>
+          <span class="l-sum">{{ p.summary }}</span>
+          <span class="l-side">{% if p.level %}{{ p.level }}<br>{% endif %}{% if p.updated %}Updated {{ p.updated | date: "%b %-d, %Y" }}{% endif %}</span>
+          {%- if p.tags -%}<span class="l-tags">{% for t in p.tags %}<span class="pill">{{ t }}</span>{% endfor %}</span>{%- endif -%}
+        </a>
+        {%- endfor -%}
+      </section>
+      {%- endfor -%}
+      {%- if topics.size == 0 -%}<p class="l-empty">No topics yet. Copy <code>_learn_template/page.html</code> into <code>learn/&lt;topic&gt;/index.html</code>.</p>{%- endif -%}
+    </div>
+    <p id="none" class="l-empty" hidden>Nothing matches that search.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var q = document.getElementById('q'), none = document.getElementById('none');
+  var chips = document.querySelectorAll('.l-chip'), section = '';
+  function apply() {
+    var term = q.value.trim().toLowerCase(), shown = 0;
+    document.querySelectorAll('.l-group').forEach(function (g) {
+      var any = 0;
+      g.querySelectorAll('.l-card').forEach(function (c) {
+        var ok = (!section || g.dataset.section === section) && (!term || c.dataset.search.indexOf(term) > -1);
+        c.hidden = !ok; if (ok) any++;
+      });
+      g.hidden = !any; shown += any;
+    });
+    none.hidden = shown > 0 || !document.querySelector('.l-card');
+  }
+  q.addEventListener('input', apply);
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      section = b.dataset.section;
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>
