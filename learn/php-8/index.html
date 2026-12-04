@@ -365,7 +365,7 @@ add3(c: 3, a: ?, b: 2)(1);     // "1-2-3"   named placeholder</code></pre>
     <p>Also new: <code>new User()-&gt;name()</code> without wrapping parentheses (8.4); the <code>Dom\HTMLDocument</code> class that parses HTML5 and supports <code>querySelector()</code> (8.4); the URI extension, with <code>Uri\Rfc3986\Uri</code> and <code>Uri\WhatWg\Url</code>, immutable <code>with*()</code> methods and WHATWG host/dot-segment normalisation (8.5); <code>SortDirection::Ascending</code>/<code>Descending</code> (8.6); the <code>Time\Duration</code> class (8.6); parameter doc comments readable through <code>ReflectionParameter::getDocComment()</code> (8.6).</p>
 
     <h3>Closures in constant expressions <span class="pill">8.5</span></h3>
-    <p>From 8.5, <code>static function</code> closures and first-class callables are allowed where PHP needs a constant expression: global and class constants, property and parameter defaults, and attribute arguments. The limits (tested): the closure must be <code>static</code>, it cannot <code>use</code> variables, and <strong>arrow functions are not accepted</strong>. Casts such as <code>(int) 0.3</code> are also allowed in constants from 8.5.</p>
+    <p>From 8.5, <code>static function</code> closures and first-class callables are allowed where PHP needs a constant expression: global and class constants, property and parameter defaults, and attribute arguments. The limits: the closure must be <code>static</code>, it cannot <code>use</code> variables, and <strong>arrow functions are not accepted</strong>. Casts such as <code>(int) 0.3</code> are also allowed in constants from 8.5.</p>
 <pre><code>const TWICE = static function (int $x): int { return $x * 2; };
 const LEN   = strlen(...);
 (TWICE)(4);      // 8
