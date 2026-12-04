@@ -55,7 +55,7 @@ sitemap: false
         {%- for t in track.topics -%}
         {%- assign pg = learn_pages | where: "learn_id", t.id | first -%}
         {%- if pg -%}{%- assign state = pg.status | default: "draft" -%}{%- else -%}{%- assign state = "planned" -%}{%- endif -%}
-        <article class="t-row" data-pri="{{ t.priority }}" data-state="{{ state }}" data-search="{{ t.title | downcase | escape }} {{ t.summary | downcase | escape }} {{ t.covers | join: ' ' | downcase | escape }} {{ pg.tags | join: ' ' | downcase | escape }}">
+        <article class="t-row" data-search="{{ t.title | downcase | escape }} {{ t.summary | downcase | escape }} {{ t.covers | join: ' ' | downcase | escape }} {{ pg.tags | join: ' ' | downcase | escape }}">
           <div class="t-head">
             <h3 class="t-title">{% if pg %}<a href="{{ pg.url }}">{{ t.title }}</a>{% else %}{{ t.title }}{% endif %}</h3>
           </div>
@@ -75,7 +75,7 @@ sitemap: false
       <section class="l-group">
         <h2>Other notes</h2>
         {%- for p in others -%}
-        <article class="t-row" data-pri="" data-state="{{ p.status | default: 'draft' }}" data-search="{{ p.title | downcase | escape }} {{ p.summary | downcase | escape }} {{ p.tags | join: ' ' | downcase | escape }}">
+        <article class="t-row" data-search="{{ p.title | downcase | escape }} {{ p.summary | downcase | escape }} {{ p.tags | join: ' ' | downcase | escape }}">
           <div class="t-head"><h3 class="t-title"><a href="{{ p.url }}">{{ p.title }}</a></h3></div>
           <p class="t-sum">{{ p.summary }}</p>
         </article>
