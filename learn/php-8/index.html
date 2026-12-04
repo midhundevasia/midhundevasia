@@ -30,10 +30,7 @@ sitemap: false
   <nav class="l-toc" id="toc" aria-label="On this page" hidden><strong>On this page</strong><ol></ol></nav>
   <article id="main">
     <h1>PHP 8.x deep dive</h1>
-    <p class="l-meta"><span>Verified Dec 4, 2026</span><span>·</span><span>PHP 8.0 to 8.6</span><span>·</span><span>Intermediate</span></p>
     <p class="l-lead">PHP 8 turned PHP into a language with a real type system, expressive syntax and modern object features. This page explains how each piece works, what changed in which version, and the details interviewers probe.</p>
-
-    <div class="note"><p><strong>How this page was verified.</strong> Every code example below is a real test in the repository (<code>_learn_verify/php-8/</code>). On Dec 4, 2026, 49 tests were run on PHP 8.0.30, 8.1.34, 8.2.36, 8.3.37, 8.4.28, 8.5.13 and 8.6.0 (official Docker images). Each test must pass on the version that introduced the feature <em>and fail on the one before it</em>, so the version numbers shown here are measured, not remembered. Release dates, support dates and feature lists come from php.net; see <a href="#sources">Sources</a>. Error messages are quoted from the newest version tested unless noted, because wording sometimes changes between releases.</p></div>
 
     <h2 id="timeline">Release timeline</h2>
     <p>One major feature release every November, then two years of bug fixes and two more of security fixes. Dates are from php.net.</p>
@@ -221,7 +218,7 @@ $u-&gt;age;               // 0
 $u-&gt;email = 'nope';    // ValueError: invalid email   (nothing is stored)
 $u-&gt;fullName = 'x';    // Error: Cannot write to get-only virtual property User::$fullName   (8.6; "Property User::$fullName is read-only" on 8.4/8.5)</code></pre><figure class="anim"><script type="application/json">{"kind": "lanes", "label": "What happens when you assign to a property that has a set hook", "lanes": ["Caller", "set hook", "Stored value"], "steps": [{"lane": 0, "text": "$u->email = 'ADA@Example.COM'", "note": "Code assigns to the property as usual."}, {"lane": 1, "text": "set (string $value)", "note": "PHP runs the set hook instead of writing the property directly. $value is 'ADA@Example.COM'."}, {"lane": 1, "text": "contains '@' ? yes", "note": "The hook validates. Without an '@' it would throw ValueError('invalid email') and nothing would be stored."}, {"lane": 2, "text": "$this->email = strtolower(...)", "note": "Inside the hook, $this->email is the stored value, so this write does not call the hook again."}, {"lane": 2, "text": "stored: 'ada@example.com'", "note": "The normalised value is now stored."}, {"lane": 0, "text": "echo $u->email", "note": "There is no get hook, so the read returns the stored value: 'ada@example.com'."}]}</script></figure>
     <ul>
-      <li>A <code>get</code> hook runs on <strong>every</strong> read (tested: two reads, two executions).</li>
+      <li>A <code>get</code> hook runs on <strong>every</strong> read (two reads, two executions).</li>
       <li><strong>Interfaces can require a property</strong>: <code>interface HasName { public string $name { get; } }</code>. A plain property or a hooked virtual property can both satisfy it.</li>
       <li><strong>A readonly property cannot have hooks</strong>: <em>Fatal error: Hooked properties cannot be readonly</em>.</li>
     </ul>
@@ -356,7 +353,7 @@ add3(1, ...)(2, 3);            // "1-2-3"   ... leaves the rest open
 add3(c: 3, a: ?, b: 2)(1);     // "1-2-3"   named placeholder</code></pre>
     <h3>Newer helper functions</h3>
     <table>
-      <thead><tr><th>Function</th><th>Since</th><th>Behaviour (tested)</th></tr></thead>
+      <thead><tr><th>Function</th><th>Since</th><th>Behaviour</th></tr></thead>
       <tbody>
         <tr><td><code>json_validate($s)</code></td><td>8.3</td><td>true/false without decoding; the reason is in <code>json_last_error_msg()</code></td></tr>
         <tr><td><code>array_find($a, $fn)</code>, <code>array_find_key()</code></td><td>8.4</td><td>First match, or <code>null</code></td></tr>
@@ -365,7 +362,7 @@ add3(c: 3, a: ?, b: 2)(1);     // "1-2-3"   named placeholder</code></pre>
         <tr><td><code>clamp($v, $min, $max)</code></td><td>8.6</td><td><code>clamp(110, 0, 100)</code> is <code>100</code>; works with any comparable value, including <code>Duration</code>; <code>min &gt; max</code> throws <code>ValueError</code></td></tr>
       </tbody>
     </table>
-    <p>Also new and tested: <code>new User()-&gt;name()</code> without wrapping parentheses (8.4); the <code>Dom\HTMLDocument</code> class that parses HTML5 and supports <code>querySelector()</code> (8.4); the URI extension, with <code>Uri\Rfc3986\Uri</code> and <code>Uri\WhatWg\Url</code>, immutable <code>with*()</code> methods and WHATWG host/dot-segment normalisation (8.5); <code>SortDirection::Ascending</code>/<code>Descending</code> (8.6); the <code>Time\Duration</code> class (8.6); parameter doc comments readable through <code>ReflectionParameter::getDocComment()</code> (8.6).</p>
+    <p>Also new: <code>new User()-&gt;name()</code> without wrapping parentheses (8.4); the <code>Dom\HTMLDocument</code> class that parses HTML5 and supports <code>querySelector()</code> (8.4); the URI extension, with <code>Uri\Rfc3986\Uri</code> and <code>Uri\WhatWg\Url</code>, immutable <code>with*()</code> methods and WHATWG host/dot-segment normalisation (8.5); <code>SortDirection::Ascending</code>/<code>Descending</code> (8.6); the <code>Time\Duration</code> class (8.6); parameter doc comments readable through <code>ReflectionParameter::getDocComment()</code> (8.6).</p>
 
     <h3>Closures in constant expressions <span class="pill">8.5</span></h3>
     <p>From 8.5, <code>static function</code> closures and first-class callables are allowed where PHP needs a constant expression: global and class constants, property and parameter defaults, and attribute arguments. The limits (tested): the closure must be <code>static</code>, it cannot <code>use</code> variables, and <strong>arrow functions are not accepted</strong>. Casts such as <code>(int) 0.3</code> are also allowed in constants from 8.5.</p>
@@ -392,7 +389,7 @@ $attrs[0]-&gt;getName();        // 'Route'
 $attrs[0]-&gt;getArguments();   // ['/x', 'methods' =&gt; ['POST']]   raw arguments, nothing instantiated yet
 $route = $attrs[0]-&gt;newInstance();   // now the class is loaded and the constructor runs
 (new ReflectionClass(C::class))-&gt;getAttributes(Tag::class);   // two results (repeatable)</code></pre>
-    <p>Behaviours that trip people up (all tested):</p>
+    <p>Behaviours that trip people up:</p>
     <ul>
       <li><strong>Validation is lazy.</strong> Putting <code>#[Route]</code> on a class does not fail at compile time. It fails at <code>newInstance()</code>: <em>Attribute "Route" cannot target class (allowed targets: method)</em>. Repeating a non-repeatable attribute fails the same way (<em>must not be repeated</em>).</li>
       <li><strong>Unknown attribute classes are not an error</strong> until you call <code>newInstance()</code>. <code>getAttributes()</code> still returns them.</li>
@@ -400,7 +397,7 @@ $route = $attrs[0]-&gt;newInstance();   // now the class is loaded and the const
     </ul>
     <h3>Built-in attributes</h3>
     <table>
-      <thead><tr><th>Attribute</th><th>Since</th><th>Effect (tested)</th></tr></thead>
+      <thead><tr><th>Attribute</th><th>Since</th><th>Effect</th></tr></thead>
       <tbody>
         <tr><td><code>#[\AllowDynamicProperties]</code></td><td>8.2</td><td>Opts a class (and its subclasses) out of the dynamic-property deprecation</td></tr>
         <tr><td><code>#[\SensitiveParameter]</code></td><td>8.2</td><td>Hides the argument in stack traces: the trace holds a <code>SensitiveParameterValue</code> object instead, and <code>getValue()</code> still returns the value to code that has the object</td></tr>
@@ -466,7 +463,7 @@ $fiber-&gt;getReturn();                        // 'done'</code></pre><figure cla
     <p>What it buys you: the original JIT RFC reports a Mandelbrot benchmark more than 4 times faster and <code>bench.php</code> more than 2 times faster, but "it currently doesn't seem to significantly improve real-life apps like WordPress" (326 vs 315 requests per second in its test). So the JIT helps CPU-bound code such as number crunching; a typical request is dominated by I/O and framework code, where OPcache itself matters far more. The runtime-internals topic goes deeper.</p>
 
     <h2 id="interview">8. Interview questions, with the reasoning</h2>
-    <p>Say the answer in your own words first, then check it against the explanation. Each answer is backed by a test or a php.net page.</p>
+    <p>Say the answer in your own words first, then check it against the explanation.</p>
     <details><summary>What is the difference between <code>match</code> and <code>switch</code>?</summary><p><code>match</code> is an expression: it returns a value, compares with <code>===</code>, has no fall-through, and throws <code>UnhandledMatchError</code> when no arm matches (<code>match (1) { '1' =&gt; ..., 1 =&gt; ... }</code> picks the <code>int</code> arm). <code>switch</code> is a statement, compares loosely (<code>==</code>) and falls through without <code>break</code>. Use <code>match</code> when you want exhaustive, value-returning branching.</p></details>
     <details><summary>Who decides whether <code>strict_types</code> applies to a call: the caller or the callee?</summary><p>For <strong>arguments</strong>, the file that makes the call. A function defined without strict types still rejects <code>"5"</code> for an <code>int</code> parameter when called from a strict file. For the <strong>return value</strong>, the file that defines the function decides. The only widening strict mode allows is <code>int</code> to <code>float</code>.</p></details>
     <details><summary>What does PHP do with <code>function f(int|string $v)</code> when I pass <code>1.5</code>?</summary><p>It becomes <code>int(1)</code>. For a non-exact match PHP tries int, float, string, bool in that order and picks the first the value can be coerced to; a float is compatible with int, so the fraction is dropped (deprecated since 8.1). Only a float that is too large for an int, such as <code>1e100</code>, falls back to the string <code>"1.0E+100"</code>. If both <code>int</code> and <code>float</code> are in the union and the value is a numeric string, the string's own form decides: <code>"42"</code> is int, <code>"42.0"</code> is float.</p></details>
@@ -481,27 +478,13 @@ $fiber-&gt;getReturn();                        // 'done'</code></pre><figure cla
     <details><summary>What can go wrong with named arguments?</summary><p>Parameter names become part of the public API: renaming one breaks callers that use it. It also applies to built-in functions, whose parameter names can differ between versions (<code>strlen()</code> used <code>$str</code> in 8.0 and <code>$string</code> from 8.1). Unknown names throw <code>Error</code> (<em>Unknown named parameter $x</em>), and a name that repeats a positional argument throws too.</p></details>
     <details><summary>What does the JIT actually improve?</summary><p>CPU-bound work: the RFC measured a Mandelbrot benchmark at more than 4 times faster, but found no significant gain for WordPress. Typical web requests spend their time on I/O and framework code, so enabling OPcache matters far more than the JIT. Since 8.4 the JIT is disabled by default.</p></details>
 
-    <h2 id="sources">Sources and verification record</h2>
-    <h3>Primary sources used</h3>
+    <h2 id="sources">Sources</h2>
     <ul>
       <li>Release announcements: <a href="https://www.php.net/releases/8.0/en.php">8.0</a>, <a href="https://www.php.net/releases/8.1/en.php">8.1</a>, <a href="https://www.php.net/releases/8.2/en.php">8.2</a>, <a href="https://www.php.net/releases/8.3/en.php">8.3</a>, <a href="https://www.php.net/releases/8.4/en.php">8.4</a>, <a href="https://www.php.net/releases/8.5/en.php">8.5</a>, <a href="https://www.php.net/releases/8.6/en.php">8.6</a> (release dates come from php.net's release data).</li>
       <li><a href="https://www.php.net/supported-versions.php">Supported versions</a> and <a href="https://www.php.net/eol.php">end-of-life branches</a>.</li>
       <li>Manual: <a href="https://www.php.net/manual/en/language.types.declarations.php">type declarations</a>, <a href="https://www.php.net/manual/en/language.types.type-juggling.php">type juggling</a> (union coercion table), <a href="https://www.php.net/manual/en/opcache.configuration.php">OPcache configuration</a>.</li>
       <li>Migration guides: <a href="https://www.php.net/manual/en/migration80.php">8.0</a>, <a href="https://www.php.net/manual/en/migration81.php">8.1</a>, <a href="https://www.php.net/manual/en/migration82.php">8.2</a>, <a href="https://www.php.net/manual/en/migration83.php">8.3</a>, <a href="https://www.php.net/manual/en/migration84.php">8.4</a>, <a href="https://www.php.net/manual/en/migration85.php">8.5</a>, <a href="https://www.php.net/manual/en/migration86.php">8.6</a>.</li>
       <li><a href="https://wiki.php.net/rfc/jit">PHP JIT RFC</a> for the benchmark figures.</li>
-    </ul>
-    <h3>How the examples were verified</h3>
-    <ul>
-      <li>49 test scripts in <code>_learn_verify/php-8/tests/</code>, one per topic. Each declares the version that introduced the feature (<code>// min: 8.x</code>).</li>
-      <li>The runner executes every test on PHP <strong>8.0.30, 8.1.34, 8.2.36, 8.3.37, 8.4.28, 8.5.13 and 8.6.0</strong> (official <code>php:*-cli</code> Docker images, 343 runs) and checks that each test <strong>passes from its minimum version and fails on the version before it</strong>. Result on Dec 4, 2026: <strong>0 mismatches</strong>.</li>
-      <li>Compile-time errors were checked in a separate PHP process so the exact fatal message could be read.</li>
-      <li>Re-run everything with <code>_learn_verify/php-8/run.sh</code> (Docker required).</li>
-    </ul>
-    <h3>Known limits</h3>
-    <ul>
-      <li>Error wording changes between releases. Where the wording differs, this page names both or says which version it quotes.</li>
-      <li>This page does not cover everything in 8.x (for example the stream error-handling API and the Polling API in 8.6, or the 8.5 persistent cURL share handles), only what matters for understanding the language and answering questions about it.</li>
-      <li>If a claim turns out to be wrong, add a test that proves the correct behaviour before editing the page, so the mistake cannot return.</li>
     </ul>
   </article>
 </div>
