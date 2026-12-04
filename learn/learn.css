@@ -119,3 +119,28 @@ details[open] summary { margin-bottom: 8px; }
 .t-more ul { margin: 8px 0 0; padding-left: 1.2em; columns: 2; column-gap: 28px; font: .9rem/1.5 var(--font-ui); color: var(--text); }
 .t-more li { margin: 2px 0; break-inside: avoid; }
 @media (max-width: 560px) { .t-more ul { columns: 1; } }
+
+/* step-through diagrams */
+figure.anim { margin: 1.6em 0; padding: 14px 16px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.anim-svg { overflow-x: auto; }
+.anim svg { display: block; margin: 0 auto; width: 100%; min-width: 520px; height: auto; font-family: var(--font-ui); }
+.anim .a-lane { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.anim .a-head { fill: var(--heading); font-weight: 600; font-size: 14px; }
+.anim .a-code { fill: var(--text); font: 500 12.5px var(--font-mono); }
+.anim .a-arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.anim .a-step { opacity: 0; transition: opacity .35s ease; }
+.anim .a-step.shown { opacity: .75; }
+.anim .a-step.on { opacity: 1; }
+.anim .a-step rect { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
+.anim .a-step.on rect { stroke: var(--accent); stroke-width: 2.5; }
+.anim .a-node rect { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; transition: stroke .3s ease; }
+.anim .a-node.done rect { stroke: var(--muted); }
+.anim .a-node.on rect { stroke: var(--accent); stroke-width: 2.5; }
+.anim .a-token rect { fill: var(--accent); }
+.anim .a-token text { fill: var(--on-accent); }
+.anim .a-token { transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.anim-ctrl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.anim-ctrl button { min-height: 40px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); font: 500 .85rem var(--font-ui); cursor: pointer; }
+.anim-ctrl button:hover { background: var(--bg); color: var(--heading); }
+.anim-cap { margin: 10px 0 0; text-align: center; font: .9rem/1.5 var(--font-ui); color: var(--muted); min-height: 3em; white-space: pre-wrap; }
+@media (prefers-reduced-motion: reduce) { .anim .a-step, .anim .a-token { transition: none; } }

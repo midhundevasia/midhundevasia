@@ -1,12 +1,12 @@
 ---
 learn: true
 learn_id: php8
-status: draft
-title: "What's new in PHP 8.x"
-summary: A version-by-version tour of PHP 8.0 to 8.5, with code, plus the questions interviewers actually ask.
+status: verified
+title: "PHP 8.x deep dive"
+summary: The type system, enums, readonly, property hooks, attributes, fibers and what each release from 8.0 to 8.6 changed. Every example was run on the real PHP versions.
 section: PHP
 level: Intermediate
-tags: [php, php8, language, interview]
+tags: [php, php8, type-system, enums, fibers, attributes, interview]
 order: 10
 updated: 2026-12-04
 sitemap: false
@@ -17,7 +17,7 @@ sitemap: false
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>What's new in PHP 8.x</title>
+  <title>PHP 8.x deep dive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -29,203 +29,480 @@ sitemap: false
 <div class="l-wrap">
   <nav class="l-toc" id="toc" aria-label="On this page" hidden><strong>On this page</strong><ol></ol></nav>
   <article id="main">
-    <h1>What's new in PHP 8.x</h1>
-    <p class="l-meta"><span>Updated Dec 4, 2026</span><span>·</span><span>10 min read</span><span>·</span><span>Intermediate</span></p>
-    <p class="l-lead">PHP 8 changed the language more than any release since 5.3: a real type system, expressive syntax and a JIT. This is the short version of every release from 8.0 to 8.5.</p>
+    <h1>PHP 8.x deep dive</h1>
+    <p class="l-meta"><span>Verified Dec 4, 2026</span><span>·</span><span>PHP 8.0 to 8.6</span><span>·</span><span>Intermediate</span></p>
+    <p class="l-lead">PHP 8 turned PHP into a language with a real type system, expressive syntax and modern object features. This page explains how each piece works, what changed in which version, and the details interviewers probe.</p>
 
-    <div class="warn"><p><strong>Draft, not yet verified.</strong> Written from memory of the release notes and not yet run. It will be re-checked against the manual and RFCs under the verification process. Until then, confirm details on <a href="https://www.php.net/releases/">php.net/releases</a> and the <a href="https://www.php.net/manual/en/migration84.php">migration guides</a> before quoting them in an interview.</p></div>
+    <div class="note"><p><strong>How this page was verified.</strong> Every code example below is a real test in the repository (<code>_learn_verify/php-8/</code>). On Dec 4, 2026, 49 tests were run on PHP 8.0.30, 8.1.34, 8.2.36, 8.3.37, 8.4.28, 8.5.13 and 8.6.0 (official Docker images). Each test must pass on the version that introduced the feature <em>and fail on the one before it</em>, so the version numbers shown here are measured, not remembered. Release dates, support dates and feature lists come from php.net; see <a href="#sources">Sources</a>. Error messages are quoted from the newest version tested unless noted, because wording sometimes changes between releases.</p></div>
 
-    <h2 id="overview">At a glance</h2>
+    <h2 id="timeline">Release timeline</h2>
+    <p>One major feature release every November, then two years of bug fixes and two more of security fixes. Dates are from php.net.</p>
     <table>
-      <thead><tr><th>Version</th><th>Released</th><th>Headline features</th></tr></thead>
+      <thead><tr><th>Version</th><th>Released</th><th>Active support until</th><th>Security fixes until</th><th>Headline features</th></tr></thead>
       <tbody>
-        <tr><td>8.0</td><td>Nov 2020</td><td>Named arguments, attributes, constructor promotion, union types, <code>match</code>, nullsafe <code>?-&gt;</code>, JIT</td></tr>
-        <tr><td>8.1</td><td>Nov 2021</td><td>Enums, <code>readonly</code> properties, first-class callables, <code>never</code>, fibers, <code>new</code> in initializers</td></tr>
-        <tr><td>8.2</td><td>Dec 2022</td><td><code>readonly</code> classes, DNF types, standalone <code>null</code>/<code>false</code>/<code>true</code>, dynamic properties deprecated</td></tr>
-        <tr><td>8.3</td><td>Nov 2023</td><td>Typed class constants, <code>#[\Override]</code>, <code>json_validate()</code>, dynamic constant fetch</td></tr>
-        <tr><td>8.4</td><td>Nov 2024</td><td>Property hooks, asymmetric visibility, <code>new</code> without parentheses, <code>array_find()</code> family, lazy objects</td></tr>
-        <tr><td>8.5</td><td>Nov 2025</td><td>Pipe operator <code>|&gt;</code>, URI extension, <code>clone</code> with, <code>#[\NoDiscard]</code>, <code>array_first()</code>/<code>array_last()</code></td></tr>
+        <tr><td>8.0</td><td>26 Nov 2020</td><td colspan="2">End of life since 26 Nov 2023</td><td>Named arguments, union types, attributes, constructor promotion, <code>match</code>, nullsafe operator, JIT</td></tr>
+        <tr><td>8.1</td><td>25 Nov 2021</td><td colspan="2">End of life since 31 Dec 2025</td><td>Enums, <code>readonly</code> properties, first-class callable syntax, fibers, intersection types</td></tr>
+        <tr><td>8.2</td><td>8 Dec 2022</td><td>31 Dec 2024</td><td>31 Dec 2026</td><td><code>readonly</code> classes, <code>null</code>/<code>false</code>/<code>true</code> types, dynamic properties deprecated</td></tr>
+        <tr><td>8.3</td><td>23 Nov 2023</td><td>31 Dec 2025</td><td>31 Dec 2027</td><td>Typed class constants, <code>#[\Override]</code>, <code>json_validate()</code>, deep clone of readonly properties</td></tr>
+        <tr><td>8.4</td><td>21 Nov 2024</td><td>31 Dec 2026</td><td>31 Dec 2028</td><td>Property hooks, asymmetric visibility, new DOM API, <code>#[\Deprecated]</code></td></tr>
+        <tr><td>8.5</td><td>20 Nov 2025</td><td>31 Dec 2027</td><td>31 Dec 2029</td><td>Pipe operator, URI extension, <code>clone</code> with, <code>#[\NoDiscard]</code>, closures in constant expressions</td></tr>
+        <tr><td>8.6</td><td>19 Nov 2026</td><td>31 Dec 2028</td><td>31 Dec 2030</td><td>Partial function application, <code>Duration</code>, Polling API, <code>clamp()</code>, <code>SortDirection</code>, readonly property defaults</td></tr>
       </tbody>
     </table>
 
-    <h2 id="php80">PHP 8.0</h2>
-    <h3>Named arguments</h3>
-<pre><code>function connect(string $host, int $port = 3306, bool $ssl = false) {}
+    <h2 id="types">1. The type system</h2>
+    <h3>Weak mode and strict mode</h3>
+    <p>By default PHP runs in <strong>weak (coercive) mode</strong>: a value of the wrong scalar type is converted if it reasonably can be. Adding <code>declare(strict_types=1);</code> to a file turns conversion off for calls <em>made from that file</em>, with one exception: an <code>int</code> is still accepted where a <code>float</code> is expected.</p>
+<pre><code>function i(int $x) { return $x; }
 
-connect(host: 'db.local', ssl: true);   // skip $port, order no longer matters</code></pre>
+i("5");      // weak mode: 5       ("5" is coerced to int)
+i(true);     // weak mode: 1
+i("abc");    // TypeError, a non-numeric string is never accepted
+i(null);     // TypeError, null is never coerced for your own functions
 
-    <h3>Constructor property promotion</h3>
-<pre><code>class User
-{
+// With declare(strict_types=1) in the calling file:
+i("5");      // TypeError: i(): Argument #1 ($x) must be of type int, string given</code></pre>
+    <div class="warn"><p><strong>Strictness belongs to the caller.</strong> It is decided by the file that makes the call, not the file that defines the function. A function defined in a non-strict file still rejects <code>"5"</code> when it is called from a strict file. A return value follows the strictness of the file that <em>defines</em> the function. (Tested: <code>t81</code>.)</p></div>
+
+    <h3>Union types and how a value is chosen</h3>
+    <p>With a union such as <code>int|string</code>, an exact match is kept as is. Otherwise, in weak mode, PHP tries the targets in this fixed order: <strong>int, float, string, bool</strong>, and uses the first one the value can be coerced to. If the value is a numeric string and both <code>int</code> and <code>float</code> are in the union, the string's own numeric form decides: <code>"42"</code> becomes int, <code>"42.0"</code> becomes float.</p>
+<pre><code>function t(int|float $v) { return $v; }
+function s(int|string $v) { return $v; }
+
+t("1");      // int(1)
+t("1.5");    // float(1.5)
+t("1e2");    // float(100)
+s(1.5);      // int(1), the fraction is dropped (deprecated since 8.1)
+s(1e100);    // "1.0E+100", too large for int, so it falls back to string
+s(true);     // int(1)
+t("abc");    // TypeError: ... must be of type int|float, string given</code></pre>
+    <p>The <code>s(1.5)</code> line surprises people: you might expect the string <code>"1.5"</code> to preserve the value, but a float is "compatible" with <code>int</code> so int wins. From PHP 8.1 that lossy step raises <em>"Implicit conversion from float 1.5 to int loses precision"</em>. This is exactly what the php.net manual shows (<code>42.1 --&gt; 42</code>).</p>
+
+    <h3>Every type you can write</h3>
+    <table>
+      <thead><tr><th>Type</th><th>Since</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>int</code>, <code>float</code>, <code>string</code>, <code>bool</code>, <code>array</code>, <code>callable</code>, <code>object</code></td><td>before 8</td><td>Built-in types</td></tr>
+        <tr><td><code>?T</code></td><td>7.1</td><td>Same as <code>T|null</code></td></tr>
+        <tr><td><code>A|B</code></td><td>8.0</td><td>Union: either type</td></tr>
+        <tr><td><code>mixed</code></td><td>8.0</td><td>Anything, including <code>null</code></td></tr>
+        <tr><td><code>static</code> (return type)</td><td>8.0</td><td>The class the method was called on (late static binding)</td></tr>
+        <tr><td><code>never</code></td><td>8.1</td><td>Function never returns: it throws or exits. Returning is a <code>TypeError</code></td></tr>
+        <tr><td><code>A&amp;B</code></td><td>8.1</td><td>Intersection: the object must be both</td></tr>
+        <tr><td><code>(A&amp;B)|null</code></td><td>8.2</td><td>DNF: unions of intersections, intersections in parentheses</td></tr>
+        <tr><td><code>null</code>, <code>false</code>, <code>true</code> alone</td><td>8.2</td><td>Standalone types. <code>true|false</code> is rejected: write <code>bool</code></td></tr>
+      </tbody>
+    </table>
+<pre><code>function boom(): never { throw new Exception('x'); }
+function bad(): never { }          // calling it: TypeError: bad(): never-returning function must not implicitly return
+
+interface A {} interface B {}
+function inter(A&amp;B $x) {}          // object must implement both
+function dnf((A&amp;B)|null $x) {}     // 8.2</code></pre>
+    <h3>Variance: what a subclass may change</h3>
+    <p>When a child class overrides a method, its types must still be safe for code written against the parent. That gives three rules:</p>
+    <ul>
+      <li><strong>Return types are covariant</strong>: the child may return something <em>narrower</em>.</li>
+      <li><strong>Parameter types are contravariant</strong>: the child may accept something <em>wider</em>.</li>
+      <li><strong>Property types are invariant</strong>: they must match exactly, because a property is both read and written.</li>
+    </ul>
+<pre><code>class Animal {} class Dog extends Animal {}
+interface Shelter { public function adopt(): Animal; public function accept(Dog $d): void; }
+
+class DogShelter implements Shelter {
+    public function adopt(): Dog { return new Dog; }     // narrower return: allowed
+    public function accept(Animal $a): void {}           // wider parameter: allowed
+}
+// Fatal error: Declaration of B::f(): Animal must be compatible with A::f(): Dog       (wider return)
+// Fatal error: Declaration of B::f(Dog $a) must be compatible with A::f(Animal $a)     (narrower parameter)
+// Fatal error: Type of B::$p must be Animal (as in class A)                            (property type changed)</code></pre>
+    <h3>What changed in 8.0: comparisons, numeric strings, engine errors</h3>
+    <p><strong>Comparisons.</strong> A loose comparison between a number and a <em>non-numeric</em> string now casts the number to a string and compares the strings. Comparing a number with a <em>numeric</em> string still compares as numbers. (php.net, PHP 8.0 migration guide.)</p>
+    <table>
+      <thead><tr><th>Expression</th><th>PHP 8 result</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><code>0 == "abc"</code></td><td>false</td><td><code>"0"</code> vs <code>"abc"</code> as strings</td></tr>
+        <tr><td><code>0 == ""</code></td><td>false</td><td><code>"0"</code> vs <code>""</code></td></tr>
+        <tr><td><code>0 == "0"</code></td><td>true</td><td>numeric string: compared as numbers</td></tr>
+        <tr><td><code>"1" == "01"</code></td><td>true</td><td>both numeric: compared as numbers</td></tr>
+        <tr><td><code>"10" == "1e1"</code></td><td>true</td><td>both numeric</td></tr>
+        <tr><td><code>100 == "1e2"</code></td><td>true</td><td>numeric string</td></tr>
+        <tr><td><code>42 == "42abc"</code></td><td>false</td><td>not numeric: <code>"42"</code> vs <code>"42abc"</code></td></tr>
+        <tr><td><code>null == false</code></td><td>true</td><td>unchanged</td></tr>
+        <tr><td><code>"0" == false</code></td><td>true</td><td>unchanged</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Numeric strings.</strong> Leading and trailing whitespace is now allowed (<code>"5 "</code> is numeric, like <code>" 5"</code>). A <em>leading-numeric</em> string such as <code>"5 apples"</code> still computes but raises a warning, and a fully <em>non-numeric</em> string in arithmetic now throws:</p>
+<pre><code>"5 " + 1;         // 6
+"5 apples" + 1;   // 6, with Warning: A non-numeric value encountered
+"apples" + 1;     // TypeError: Unsupported operand types: string + int
+[] + 1;           // TypeError: Unsupported operand types: array + int
+is_numeric("5 "); // true (8.0+)</code></pre>
+    <p><strong>Errors instead of warnings.</strong> Many internal failures became exceptions: <code>strlen([])</code> throws <code>TypeError</code>, <code>array_chunk([1], 0)</code> throws <code>ValueError</code>, and <code>1 % 0</code> and <code>1 / 0</code> throw <code>DivisionByZeroError</code> (<code>fdiv()</code> still returns <code>INF</code>). Reading a missing array key or variable is a warning with a clear message: <em>Undefined array key "k"</em>, <em>Undefined variable $undef</em>.</p>
+
+    <p><strong>Two deprecations that arrived in 8.1</strong> and still matter: passing <code>null</code> to a non-nullable parameter of a built-in function (<em>"strlen(): Passing null to parameter #1 ($string) of type string is deprecated"</em>), and implicit float-to-int conversions that lose precision (a fractional float as an array key, or into an <code>int</code> parameter).</p>
+
+    <h2 id="objects">2. Classes and objects</h2>
+    <h3>Constructor property promotion <span class="pill">8.0</span></h3>
+    <p>A constructor parameter with a visibility modifier is declared as a property and assigned automatically. Reflection reports such properties as promoted (<code>ReflectionProperty::isPromoted()</code>).</p>
+<pre><code>class User {
     public function __construct(
-        public readonly int $id,        // readonly needs 8.1
-        private string $email,
+        public int $id,
+        protected ?string $name = null,
+        private array $roles = [],
     ) {}
 }</code></pre>
+    <h3>Readonly properties <span class="pill">8.1</span></h3>
+    <p>A <code>readonly</code> property can be initialized <strong>once</strong>, and only from inside the class. It must have a type. Readonly is <strong>shallow</strong>: it protects the property, not the object the property points to.</p>
+<pre><code>class R {
+    public function __construct(public readonly array $a, public readonly ?object $o = null) {}
+}
+$r = new R([1], new stdClass);
 
-    <h3>Union types, <code>mixed</code> and <code>static</code></h3>
-<pre><code>function parse(int|string $id): int|false { /* ... */ }</code></pre>
+$r-&gt;a = [2];           // Error: Cannot modify readonly property R::$a
+$r-&gt;a[] = 5;           // Error: Cannot indirectly modify readonly property R::$a   (8.4+; earlier: "Cannot modify ...")
+$r-&gt;o-&gt;x = 1;          // fine: the stdClass itself is still mutable
 
-    <h3><code>match</code> expression</h3>
-    <p>Strict comparison (<code>===</code>), returns a value, no fall-through, and throws <code>UnhandledMatchError</code> if nothing matches.</p>
+class L { public readonly int $v; }
+(new L)-&gt;v = 1;        // Error from outside the class:
+                       //   8.1-8.3: Cannot initialize readonly property L::$v from global scope
+                       //   8.4+:    Cannot modify protected(set) readonly property L::$v from global scope
+// class Q { public readonly $x; }   // Fatal error: Readonly property Q::$x must have type</code></pre>
+    <p>The 8.4 wording is a clue. From 8.4 a readonly property is treated as <code>protected(set)</code>: the error names it, and a <em>subclass</em> may now initialize a parent's uninitialized readonly property once (on 8.3 and earlier that failed with <em>Cannot initialize readonly property A::$x from scope B</em>). That is also why the next two features connect to it.</p>
+
+    <h3>Readonly classes <span class="pill">8.2</span> and deep clone <span class="pill">8.3</span></h3>
+    <p><code>readonly class</code> makes every declared property readonly (and forbids dynamic properties). From 8.3 a readonly property may be assigned once more <em>inside <code>__clone()</code></em>, which is what makes a true deep copy possible.</p>
+<pre><code>readonly class Point { public function __construct(public int $x, public int $y) {} }
+$p = new Point(1, 2);
+$p-&gt;x = 2;             // Error: Cannot modify readonly property Point::$x
+$p-&gt;dyn = 1;           // Error: Cannot create dynamic property Point::$dyn
+
+class Inner { public function __construct(public int $n = 0) {} }
+class Outer {
+    public function __construct(public readonly Inner $i) {}
+    public function __clone() { $this-&gt;i = clone $this-&gt;i; }   // allowed since 8.3
+}</code></pre>
+    <h3>Asymmetric visibility <span class="pill">8.4</span></h3>
+    <p>Reading and writing can have different visibility: write the <em>read</em> level first, then the <em>write</em> level in <code>set</code> parentheses. The write level may not be wider than the read level.</p>
+<pre><code>class Order {
+    public private(set) string $status = 'new';      // anyone reads, only this class writes
+    public protected(set) int $n = 0;                // subclasses may write too
+    public function ship() { $this-&gt;status = 'shipped'; }
+}
+$o = new Order;
+echo $o-&gt;status;       // new
+$o-&gt;status = 'x';      // Error: Cannot modify private(set) property Order::$status from global scope
+
+class Ctor { public function __construct(public private(set) int $id) {} }   // works with promotion
+// public(set) private int $x   -&gt;  Fatal error: Visibility of property A::$x must not be weaker than set visibility</code></pre>
+    <h3>Property hooks <span class="pill">8.4</span></h3>
+    <p>A property can run code when it is read (<code>get</code>) or written (<code>set</code>). A property with a hook that never touches <code>$this-&gt;name</code> has no storage at all: it is <strong>virtual</strong>. Inside a hook, <code>$this-&gt;name</code> refers to the stored value, so it does not trigger the hook again.</p>
+<pre><code>class User {
+    public string $fullName { get =&gt; $this-&gt;first . ' ' . $this-&gt;last; }      // virtual: computed on read
+
+    public string $email {
+        set (string $value) {
+            if (!str_contains($value, '@')) throw new ValueError('invalid email');
+            $this-&gt;email = strtolower($value);                                // writes the stored value
+        }
+    }
+
+    public int $age { get { return $this-&gt;age + 0; } set =&gt; max(0, $value); }  // short form: the expression is what gets stored
+
+    public function __construct(public string $first, public string $last, string $email) {
+        $this-&gt;email = $email;
+        $this-&gt;age = -5;
+    }
+}
+$u = new User('Ada', 'Lovelace', 'ADA@Example.COM');
+$u-&gt;fullName;          // "Ada Lovelace"
+$u-&gt;email;             // "ada@example.com"
+$u-&gt;age;               // 0
+$u-&gt;email = 'nope';    // ValueError: invalid email   (nothing is stored)
+$u-&gt;fullName = 'x';    // Error: Cannot write to get-only virtual property User::$fullName   (8.6; "Property User::$fullName is read-only" on 8.4/8.5)</code></pre><figure class="anim"><script type="application/json">{"kind": "lanes", "label": "What happens when you assign to a property that has a set hook", "lanes": ["Caller", "set hook", "Stored value"], "steps": [{"lane": 0, "text": "$u->email = 'ADA@Example.COM'", "note": "Code assigns to the property as usual."}, {"lane": 1, "text": "set (string $value)", "note": "PHP runs the set hook instead of writing the property directly. $value is 'ADA@Example.COM'."}, {"lane": 1, "text": "contains '@' ? yes", "note": "The hook validates. Without an '@' it would throw ValueError('invalid email') and nothing would be stored."}, {"lane": 2, "text": "$this->email = strtolower(...)", "note": "Inside the hook, $this->email is the stored value, so this write does not call the hook again."}, {"lane": 2, "text": "stored: 'ada@example.com'", "note": "The normalised value is now stored."}, {"lane": 0, "text": "echo $u->email", "note": "There is no get hook, so the read returns the stored value: 'ada@example.com'."}]}</script></figure>
+    <ul>
+      <li>A <code>get</code> hook runs on <strong>every</strong> read (tested: two reads, two executions).</li>
+      <li><strong>Interfaces can require a property</strong>: <code>interface HasName { public string $name { get; } }</code>. A plain property or a hooked virtual property can both satisfy it.</li>
+      <li><strong>A readonly property cannot have hooks</strong>: <em>Fatal error: Hooked properties cannot be readonly</em>.</li>
+    </ul>
+
+    <h3>Enums <span class="pill">8.1</span></h3>
+    <p>An enum is a type with a fixed set of values. Each <strong>case is a singleton object</strong> of the enum class, so <code>===</code> works and a function can demand exactly one of the cases.</p>
+<pre><code>enum Suit { case Hearts; case Spades; }                  // pure enum: cases have a -&gt;name only
+
+interface HasLabel { public function label(): string; }
+enum Status: string implements HasLabel {                // backed enum: every case has a -&gt;value (int or string)
+    case Draft = 'draft';
+    case Live  = 'live';
+
+    const Default = self::Draft;                         // constants may refer to cases
+    public function label(): string { return ucfirst($this-&gt;value); }
+    public static function fromLabel(string $l): self { return self::from(strtolower($l)); }
+}
+
+Status::from('draft');       // Status::Draft
+Status::tryFrom('nope');     // null
+Status::from('nope');        // ValueError: "nope" is not a valid backing value for enum ...
+Status::cases();             // [Status::Draft, Status::Live]
+Status::Draft === Status::from('draft');   // true
+
+json_encode(['s' =&gt; Status::Live]);        // {"s":"live"}   (backed enums encode to their value)
+serialize(Status::Live);                   // E:11:"Status:Live";
+match (Suit::Spades) { Suit::Hearts =&gt; 'h', Suit::Spades =&gt; 's' };   // 's'</code></pre>
+    <p>The rules, each confirmed by a test:</p>
+    <ul>
+      <li>Pure enums implement <code>UnitEnum</code>; backed enums also implement <code>BackedEnum</code>. Both can implement your own interfaces and have methods, static methods and constants.</li>
+      <li>You <strong>cannot</strong> instantiate (<em>Cannot instantiate enum Suit</em>), clone (<em>Trying to clone an uncloneable object of class Suit</em>), extend an enum, or give it properties.</li>
+      <li>Only <code>int</code> and <code>string</code> can back an enum: <em>Enum backing type must be int or string, float given</em>.</li>
+      <li><code>from()</code> follows weak-mode coercion: with <code>enum Level: int</code>, <code>Level::from('3')</code> returns the case backed by <code>3</code>.</li>
+      <li>A <em>pure</em> enum cannot be <code>json_encode</code>d (it throws with <code>JSON_THROW_ON_ERROR</code>).</li>
+    </ul>
+
+    <h3>Cloning with changes <span class="pill">8.5</span> and readonly defaults <span class="pill">8.6</span></h3>
+    <p>In 8.5, <code>clone</code> became a function-like construct that accepts an array of properties to change: the "with-er" pattern for readonly classes.</p>
+<pre><code>readonly class Color {
+    public function __construct(public int $r, public int $g, public int $b, public int $a = 255) {}
+    public function withAlpha(int $a): static { return clone($this, ['a' =&gt; $a]); }
+}
+$c = new Color(1, 2, 3);
+$d = $c-&gt;withAlpha(10);          // new object with a = 10; $c is untouched
+
+clone($c, ['r' =&gt; 9]);           // Error: Cannot modify protected(set) readonly property Color::$r from global scope</code></pre>
+    <div class="warn"><p><strong>Scope still applies.</strong> <code>clone($obj, [...])</code> may only change properties you could write at that point. Readonly properties are <code>protected(set)</code>, so the call works inside the class (the <code>withAlpha()</code> method above) but not from outside. An unknown name does not fail: it creates a dynamic property, which is deprecated since 8.2.</p></div>
+    <p>From <strong>8.6</strong> a readonly property may have a default value: <code>public readonly int $fixed = 5;</code>. (Before 8.6 that was a compile error.)</p>
+
+    <h3>Small object features worth knowing</h3>
+    <ul>
+      <li><strong><code>Stringable</code> <span class="pill">8.0</span></strong>: any class with <code>__toString()</code> automatically implements it, so <code>string|Stringable</code> works.</li>
+      <li><strong><code>WeakMap</code> <span class="pill">8.0</span></strong>: keys are objects held weakly. When the key object is destroyed its entry disappears (<code>count()</code> drops to 0).</li>
+      <li><strong>Dynamic properties are deprecated <span class="pill">8.2</span></strong>: assigning an undeclared property on a normal class emits <em>Creation of dynamic property Plain::$x is deprecated</em>. Allowed on <code>stdClass</code>, on classes with <code>#[AllowDynamicProperties]</code> (inherited by subclasses), and when the class defines <code>__set()</code>.</li>
+      <li><strong>Typed class constants <span class="pill">8.3</span></strong>: <code>public const string NAME = 'x';</code>, and a wrong value type is a compile-time error.</li>
+      <li><strong>Constants in traits <span class="pill">8.2</span></strong>: reachable through the using class, but <code>T::X</code> directly is an error (<em>Cannot access trait constant T::X directly</em>).</li>
+      <li><strong>Lazy objects <span class="pill">8.4</span></strong>: <code>ReflectionClass::newLazyGhost()</code> and <code>newLazyProxy()</code> create objects whose initializer runs on first property access, once. This is the building block for lazy services in containers and ORMs.</li>
+    </ul>
+
+    <h2 id="functions">3. Functions and expressions</h2>
+    <h3>Named arguments <span class="pill">8.0</span></h3>
+    <p>Pass arguments by parameter name: skip optional ones, any order, self-documenting calls.</p>
+<pre><code>function f(int $a, int $b = 2, int $c = 3): array { return [$a, $b, $c]; }
+
+f(1, c: 9);          // [1, 2, 9]  ($b keeps its default)
+f(c: 9, a: 1);       // [1, 2, 9]
+f(1, x: 5);          // Error: Unknown named parameter $x
+f(1, a: 5);          // Error: Named parameter $a overwrites previous argument
+
+function g(int ...$nums) { return $nums; }
+g(1, 2, x: 3);       // [0 =&gt; 1, 1 =&gt; 2, 'x' =&gt; 3]   variadics collect unknown names</code></pre>
+    <div class="warn"><p><strong>Parameter names are now part of your API.</strong> Renaming a parameter breaks any caller using named arguments. It applies to PHP itself: <code>strlen()</code>'s parameter is called <code>$str</code> on PHP 8.0.30 but <code>$string</code> from 8.1, so named arguments to built-in functions can differ between versions. Check the manual for the version you target.</p></div>
+
+    <h3><code>match</code> <span class="pill">8.0</span></h3>
+    <p>An expression with <strong>strict</strong> (<code>===</code>) comparison, a value, no fall-through, and an exception when nothing matches.</p>
 <pre><code>$label = match (true) {
     $score &gt;= 90 =&gt; 'A',
     $score &gt;= 75 =&gt; 'B',
     default      =&gt; 'C',
-};</code></pre>
+};
 
-    <h3>Nullsafe operator, attributes, string helpers</h3>
-<pre><code>$country = $user?-&gt;getAddress()?-&gt;country;   // null if any link is null
+match (1) { '1' =&gt; 'string', 1 =&gt; 'int' };     // 'int', strict comparison
+match (2) { 1, 2 =&gt; 'one-or-two', 3 =&gt; 'three' };   // several conditions per arm
+match (5) { 1 =&gt; 'x' };                        // UnhandledMatchError: Unhandled match case 5
+                                               // (8.0 says "Unhandled match value of type int"; 8.1+ shows the value)</code></pre>
+    <h3>Nullsafe operator, <code>throw</code> expression, string helpers <span class="pill">8.0</span></h3>
+    <p><code>?-&gt;</code> short-circuits the <em>whole rest of the chain</em>, and the arguments of a skipped call are not even evaluated.</p>
+<pre><code>$country = $user?-&gt;getAddress()?-&gt;country;      // null if any link is null; nothing after it runs
 
-#[Route('/users', methods: ['GET'])]            // native attributes replace docblock annotations
-public function list() {}
+$v = $input ?? throw new InvalidArgumentException('missing');   // throw is an expression
+$g = fn($x) =&gt; $x ?: throw new RuntimeException('falsy');
+try { /* ... */ } catch (Exception) { /* no variable needed */ }
 
-str_contains('hello', 'ell');    // true
-str_starts_with('hello', 'he');  // true
-str_ends_with('hello', 'lo');    // true</code></pre>
+str_contains('hello', 'ell');     // true   (an empty needle is always contained)
+str_starts_with('hello', 'he');   // true
+str_ends_with('hello', 'lo');     // true   (all three are case-sensitive)</code></pre>
+    <h3>First-class callables <span class="pill">8.1</span> and <code>new</code> in initializers <span class="pill">8.1</span></h3>
+    <p><code>name(...)</code> turns any callable into a <code>Closure</code>. It honours <code>__call</code> for methods that do not exist.</p>
+<pre><code>$len = strlen(...);                  // Closure
+$len('abcd');                        // 4
+$double = $obj-&gt;double(...);         // method
+$next   = Counter::next(...);        // static method
 
-    <h3>Other changes worth knowing</h3>
-    <ul>
-      <li><code>throw</code> is an expression: <code>$x = $y ?? throw new Exception();</code></li>
-      <li>Saner string-to-number comparison: <code>0 == "abc"</code> is now <code>false</code>.</li>
-      <li>Most engine warnings became exceptions (<code>TypeError</code>, <code>ValueError</code>).</li>
-      <li>The JIT arrived. It helps CPU-bound code far more than typical request/response apps.</li>
-      <li><code>WeakMap</code>, the <code>Stringable</code> interface, trailing comma in parameter lists, <code>catch (Exception)</code> without a variable.</li>
-    </ul>
-
-    <h2 id="php81">PHP 8.1</h2>
-    <h3>Enums</h3>
-<pre><code>enum Status: string
-{
-    case Draft     = 'draft';
-    case Published = 'published';
-
-    public function label(): string
-    {
-        return ucfirst($this-&gt;value);
-    }
+interface Logger {} class NullLogger implements Logger {}
+class Service {
+    public function __construct(private Logger $logger = new NullLogger()) {}   // objects as defaults
 }
 
-Status::from('draft');        // Status::Draft, throws ValueError if unknown
-Status::tryFrom('nope');      // null
-Status::cases();              // all cases</code></pre>
-
-    <h3>Readonly properties and first-class callables</h3>
-<pre><code>class Money { public function __construct(public readonly int $amount) {} }
-
-$len = strlen(...);                      // a Closure from any callable
-$fn  = $service-&gt;handle(...);</code></pre>
-
-    <h3>More 8.1</h3>
-    <ul>
-      <li><code>never</code> return type for functions that always throw or exit.</li>
-      <li><code>new</code> in initializers: <code>public function __construct(private Logger $l = new NullLogger()) {}</code></li>
-      <li>Pure intersection types: <code>Countable&amp;Iterator</code>.</li>
-      <li><strong>Fibers</strong>: low-level cooperative concurrency, the building block behind async libraries.</li>
-      <li><code>array_is_list()</code>, <code>0o17</code> octal literals, array unpacking with string keys, <code>final</code> class constants.</li>
-    </ul>
-
-    <h2 id="php82">PHP 8.2</h2>
-<pre><code>readonly class Point
-{
-    public function __construct(public int $x, public int $y) {}   // every property is readonly
-}
-
-function render((Countable&amp;Traversable)|array $items): void {}  // DNF types
-
-function ok(): true { return true; }                            // standalone true / false / null</code></pre>
-    <ul>
-      <li><strong>Dynamic properties are deprecated.</strong> Declare properties, or add <code>#[\AllowDynamicProperties]</code>. A common migration chore.</li>
-      <li>Constants allowed in traits. <code>#[\SensitiveParameter]</code> hides secrets from stack traces.</li>
-      <li>New Random extension (<code>Random\Randomizer</code>), <code>mysqli::execute_query()</code>.</li>
-    </ul>
-
-    <h2 id="php83">PHP 8.3</h2>
-<pre><code>class Config
-{
-    public const string ENV = 'prod';        // typed class constants
-}
-
-class Child extends Base
-{
-    #[\Override]                             // error if the parent has no such method
-    public function run(): void {}
-}
-
-json_validate('{"a":1}');                    // true, without decoding it
-
-$name = 'ENV';
-echo Config::{$name};                        // dynamic class constant fetch</code></pre>
-
-    <h2 id="php84">PHP 8.4</h2>
-    <h3>Property hooks</h3>
-    <p>Computed or validated properties without boilerplate getters and setters.</p>
-<pre><code>class User
-{
-    public string $fullName {
-        get =&gt; $this-&gt;first . ' ' . $this-&gt;last;
-    }
-
-    public string $email {
-        set (string $value) {
-            if (!str_contains($value, '@')) throw new ValueError('bad email');
-            $this-&gt;email = strtolower($value);
-        }
-    }
-
-    public function __construct(public string $first, public string $last, string $email) {
-        $this-&gt;email = $email;
-    }
-}</code></pre>
-
-    <h3>Asymmetric visibility</h3>
-<pre><code>class Order
-{
-    public private(set) string $status = 'new';   // read anywhere, write only inside the class
-}</code></pre>
-
-    <h3>More 8.4</h3>
-<pre><code>$u = new User('A', 'B', 'a@b.c')-&gt;fullName;           // no wrapping parentheses needed
-
-array_find($items, fn($i) =&gt; $i-&gt;id === 5);           // first match or null
-array_any($items, fn($i) =&gt; $i-&gt;active);              // bool
-array_all($items, fn($i) =&gt; $i-&gt;valid);               // bool</code></pre>
-    <ul>
-      <li>Lazy objects (used by ORMs and containers), <code>#[\Deprecated]</code> for your own code.</li>
-      <li>Implicitly nullable parameter types (<code>Foo $x = null</code>) are deprecated: write <code>?Foo $x = null</code>.</li>
-      <li>New spec-compliant HTML5 parser in the DOM extension (<code>Dom\HTMLDocument</code>).</li>
-    </ul>
-
-    <h2 id="php85">PHP 8.5</h2>
-<pre><code>$slug = ' Hello World '
+array_is_list([1, 2]);               // true
+array_is_list([1 =&gt; 1]);             // false
+[...['a' =&gt; 1], ...['b' =&gt; 2, 'a' =&gt; 3]];   // ['a' =&gt; 3, 'b' =&gt; 2]  (string keys in unpacking, later wins)
+0o17;                                // 15, explicit octal literal</code></pre>
+    <h3>The pipe operator <span class="pill">8.5</span></h3>
+    <p><code>$x |&gt; f(...)</code> passes the value on the left to the callable on the right, so nested calls read left to right instead of inside out.</p>
+<pre><code>$slug = ' PHP 8.5 Released '
     |&gt; trim(...)
-    |&gt; strtolower(...)
-    |&gt; fn($s) =&gt; str_replace(' ', '-', $s);          // pipe operator: left value feeds the right callable
+    |&gt; (fn($s) =&gt; str_replace(' ', '-', $s))
+    |&gt; (fn($s) =&gt; str_replace('.', '', $s))
+    |&gt; strtolower(...);
+// "php-85-released"</code></pre><figure class="anim"><script type="application/json">{"kind": "flow", "label": "A value moving through a four-stage pipe chain", "input": " PHP 8.5 Released ", "stages": [{"label": "trim(...)", "value": "PHP 8.5 Released", "note": "trim() removes the leading and trailing spaces."}, {"label": "spaces → -", "value": "PHP-8.5-Released", "note": "The first arrow function replaces each space with a hyphen."}, {"label": "remove dots", "value": "PHP-85-Released", "note": "The second arrow function removes the dot."}, {"label": "strtolower(...)", "value": "php-85-released", "note": "strtolower() lowercases it. The expression's result is 'php-85-released'."}]}</script></figure>
+    <p>Two rules matter in practice. An <strong>arrow function on the right must be wrapped in parentheses</strong>: <code>1 |&gt; fn($x) =&gt; $x + 1</code> is a compile error (<em>Arrow functions on the right hand side of |&gt; must be parenthesized</em>). And the callable receives <strong>exactly one argument</strong>, so a two-parameter function needs a wrapper or partial application.</p>
 
-$moved = clone($point, ['x' =&gt; 10]);                 // clone with changed properties (great for readonly)
+    <h3>Partial function application <span class="pill">8.6</span></h3>
+    <p>Call a function with <code>?</code> for the arguments you will supply later, or <code>...</code> for all the remaining ones. The result is a <code>Closure</code>.</p>
+<pre><code>$ge  = version_compare(?, '8.6', '&gt;=');       // Closure awaiting the first argument
+$ge('8.7');                                   // true
+array_filter(['8.4', '8.6', '9.0'], version_compare(?, '8.6', '&gt;='));   // keeps '8.6' and '9.0'
 
-#[\NoDiscard]
-function save(): bool { /* ... */ }                  // warns if the return value is ignored
+function add3(int $a, int $b, int $c) { return "$a-$b-$c"; }
+add3(1, ?, 3)(2);              // "1-2-3"   placeholder in the middle
+add3(1, ...)(2, 3);            // "1-2-3"   ... leaves the rest open
+add3(c: 3, a: ?, b: 2)(1);     // "1-2-3"   named placeholder</code></pre>
+    <h3>Newer helper functions</h3>
+    <table>
+      <thead><tr><th>Function</th><th>Since</th><th>Behaviour (tested)</th></tr></thead>
+      <tbody>
+        <tr><td><code>json_validate($s)</code></td><td>8.3</td><td>true/false without decoding; the reason is in <code>json_last_error_msg()</code></td></tr>
+        <tr><td><code>array_find($a, $fn)</code>, <code>array_find_key()</code></td><td>8.4</td><td>First match, or <code>null</code></td></tr>
+        <tr><td><code>array_any($a, $fn)</code>, <code>array_all($a, $fn)</code></td><td>8.4</td><td>Booleans. <code>array_all([])</code> is <code>true</code>, <code>array_any([])</code> is <code>false</code></td></tr>
+        <tr><td><code>array_first($a)</code>, <code>array_last($a)</code></td><td>8.5</td><td>First or last value (works with string keys); <code>null</code> for an empty array</td></tr>
+        <tr><td><code>clamp($v, $min, $max)</code></td><td>8.6</td><td><code>clamp(110, 0, 100)</code> is <code>100</code>; works with any comparable value, including <code>Duration</code>; <code>min &gt; max</code> throws <code>ValueError</code></td></tr>
+      </tbody>
+    </table>
+    <p>Also new and tested: <code>new User()-&gt;name()</code> without wrapping parentheses (8.4); the <code>Dom\HTMLDocument</code> class that parses HTML5 and supports <code>querySelector()</code> (8.4); the URI extension, with <code>Uri\Rfc3986\Uri</code> and <code>Uri\WhatWg\Url</code>, immutable <code>with*()</code> methods and WHATWG host/dot-segment normalisation (8.5); <code>SortDirection::Ascending</code>/<code>Descending</code> (8.6); the <code>Time\Duration</code> class (8.6); parameter doc comments readable through <code>ReflectionParameter::getDocComment()</code> (8.6).</p>
 
-array_first([3, 4, 5]);   // 3
-array_last([3, 4, 5]);    // 5</code></pre>
-    <p>8.5 also ships a built-in <strong>URI extension</strong> that parses URLs by the RFC rules.</p>
+    <h3>Closures in constant expressions <span class="pill">8.5</span></h3>
+    <p>From 8.5, <code>static function</code> closures and first-class callables are allowed where PHP needs a constant expression: global and class constants, property and parameter defaults, and attribute arguments. The limits (tested): the closure must be <code>static</code>, it cannot <code>use</code> variables, and <strong>arrow functions are not accepted</strong>. Casts such as <code>(int) 0.3</code> are also allowed in constants from 8.5.</p>
+<pre><code>const TWICE = static function (int $x): int { return $x * 2; };
+const LEN   = strlen(...);
+(TWICE)(4);      // 8
+(LEN)('abc');    // 3
 
-    <h2 id="upgrade">Upgrading checklist</h2>
+const BAD = static fn() =&gt; 1;     // Fatal error: Constant expression contains invalid operations
+const BAD2 = function () {};      // Fatal error: Closures in constant expressions must be static</code></pre>
+    <h2 id="attributes">4. Attributes and reflection</h2>
+    <p>Attributes (8.0) attach structured metadata to classes, methods, functions, properties, constants and parameters, using real syntax instead of parsing docblocks. Nothing happens until something reads them through reflection.</p>
+<pre><code>#[Attribute(Attribute::TARGET_METHOD)]
+class Route { public function __construct(public string $path, public array $methods = ['GET']) {} }
+
+#[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
+class Tag { public function __construct(public string $name) {} }
+
+#[Tag('a'), Tag('b')]
+class C { #[Route('/x', methods: ['POST'])] public function m() {} }
+
+$attrs = (new ReflectionMethod(C::class, 'm'))-&gt;getAttributes();
+$attrs[0]-&gt;getName();        // 'Route'
+$attrs[0]-&gt;getArguments();   // ['/x', 'methods' =&gt; ['POST']]   raw arguments, nothing instantiated yet
+$route = $attrs[0]-&gt;newInstance();   // now the class is loaded and the constructor runs
+(new ReflectionClass(C::class))-&gt;getAttributes(Tag::class);   // two results (repeatable)</code></pre>
+    <p>Behaviours that trip people up (all tested):</p>
     <ul>
-      <li>Run <a href="https://github.com/rectorphp/rector">Rector</a> with the PHP set rules to automate most syntax upgrades.</li>
-      <li>Run static analysis (PHPStan or Psalm) at a higher level: the stricter engine turns hidden bugs into errors.</li>
-      <li>Search for dynamic properties (8.2), implicit nullable types (8.4) and removed/deprecated functions.</li>
-      <li>Run the tests with <code>error_reporting(E_ALL)</code> and fail on deprecations in CI.</li>
+      <li><strong>Validation is lazy.</strong> Putting <code>#[Route]</code> on a class does not fail at compile time. It fails at <code>newInstance()</code>: <em>Attribute "Route" cannot target class (allowed targets: method)</em>. Repeating a non-repeatable attribute fails the same way (<em>must not be repeated</em>).</li>
+      <li><strong>Unknown attribute classes are not an error</strong> until you call <code>newInstance()</code>. <code>getAttributes()</code> still returns them.</li>
+      <li>Filter by name with <code>getAttributes(Route::class)</code>.</li>
     </ul>
+    <h3>Built-in attributes</h3>
+    <table>
+      <thead><tr><th>Attribute</th><th>Since</th><th>Effect (tested)</th></tr></thead>
+      <tbody>
+        <tr><td><code>#[\AllowDynamicProperties]</code></td><td>8.2</td><td>Opts a class (and its subclasses) out of the dynamic-property deprecation</td></tr>
+        <tr><td><code>#[\SensitiveParameter]</code></td><td>8.2</td><td>Hides the argument in stack traces: the trace holds a <code>SensitiveParameterValue</code> object instead, and <code>getValue()</code> still returns the value to code that has the object</td></tr>
+        <tr><td><code>#[\Override]</code></td><td>8.3</td><td>Compile-time fatal if no parent method exists: <em>Bad::run() has #[\Override] attribute, but no matching parent method exists</em></td></tr>
+        <tr><td><code>#[\Deprecated]</code></td><td>8.4</td><td>Calling the function or method raises <code>E_USER_DEPRECATED</code>: <em>Function a() is deprecated since 2.0, use b()</em></td></tr>
+        <tr><td><code>#[\NoDiscard]</code></td><td>8.5</td><td>Ignoring the return value warns: <em>The return value of function save() should either be used or intentionally ignored by casting it as (void), check the result</em>. Using the value, or <code>(void) save();</code>, is silent</td></tr>
+      </tbody>
+    </table>
 
-    <h2 id="interview">Interview questions</h2>
-    <details><summary>Difference between <code>match</code> and <code>switch</code>?</summary><p><code>match</code> is an expression that returns a value, compares strictly, has no fall-through and throws <code>UnhandledMatchError</code> when nothing matches. <code>switch</code> is a statement, compares loosely and falls through without <code>break</code>.</p></details>
-    <details><summary>When would you use an enum instead of class constants?</summary><p>When a value must be one of a closed set. Enums are real types, so type declarations reject invalid values, <code>from()</code>/<code>tryFrom()</code> convert from storage, and they can have methods and implement interfaces.</p></details>
-    <details><summary><code>readonly</code> property vs. a private property with only a getter?</summary><p>A readonly property can be set once, from inside the class scope, and then never changes, enforced by the engine. It removes getter boilerplate and gives immutability guarantees. Cloning with changes needed workarounds until 8.5's <code>clone</code> with.</p></details>
-    <details><summary>What do property hooks replace?</summary><p>Boilerplate getters and setters, and magic <code>__get</code>/<code>__set</code>. Hooks keep the public property API and add validation or computed values, and interfaces can now require properties.</p></details>
-    <details><summary>What does the JIT actually improve?</summary><p>CPU-bound work such as number crunching and long loops. Typical web requests spend their time on I/O and the framework, so the gain is small. OPcache matters far more.</p></details>
-    <details><summary>Why did <code>0 == "abc"</code> change in PHP 8?</summary><p>The old rule cast the string to a number (<code>0</code>), so it was true. PHP 8 compares a number with a non-numeric string as strings, so it is false. This removes a class of surprising bugs.</p></details>
+    <h2 id="fibers">5. Fibers <span class="pill">8.1</span></h2>
+    <p>A <strong>Fiber</strong> is a function whose execution can be paused and resumed later, keeping its entire call stack. Control moves only at three points: <code>start()</code>/<code>resume()</code> (into the fiber) and <code>Fiber::suspend()</code> (back out). Only one fiber runs at a time; this is cooperative switching on one thread, not parallelism. Event-loop libraries such as ReactPHP and AMPHP are built on this primitive (php.net names them in the 8.6 announcement for the Polling API).</p>
+<pre><code>$fiber = new Fiber(function (string $first): string {
+    echo "fiber: started with $first\n";
+    $got = Fiber::suspend('s1');            // pause, hand 's1' to whoever called start()
+    echo "fiber: resumed with $got\n";
+    $got2 = Fiber::suspend('s2');
+    echo "fiber: resumed with $got2\n";
+    return 'done';
+});
+
+echo "main: before start\n";
+$v = $fiber-&gt;start('A');                    // runs until the first suspend
+echo "main: start() returned $v\n";        // s1
+$v = $fiber-&gt;resume('B');
+echo "main: resume() returned $v\n";       // s2
+$fiber-&gt;resume('C');                        // returns null: the fiber finished
+$fiber-&gt;getReturn();                        // 'done'</code></pre><figure class="anim"><script type="application/json">{"kind": "lanes", "label": "Control passing between main code and a fiber", "lanes": ["Main code", "Fiber"], "steps": [{"lane": 0, "text": "echo 'main: before start'", "note": "Main code runs first. The fiber exists but has not started."}, {"lane": 0, "text": "$fiber->start('A')", "note": "start() transfers control into the fiber, passing 'A' to its function."}, {"lane": 1, "text": "echo 'fiber: started with A'", "note": "The fiber runs on the same thread, using its own call stack."}, {"lane": 1, "text": "Fiber::suspend('s1')", "note": "suspend() pauses the fiber, keeping its stack, and hands 's1' back to the caller of start()."}, {"lane": 0, "text": "start() returned 's1'", "note": "Main code continues. The fiber is suspended, not finished."}, {"lane": 0, "text": "$fiber->resume('B')", "note": "resume() continues the fiber; its suspend() call now returns 'B'."}, {"lane": 1, "text": "echo 'fiber: resumed with B'", "note": "The fiber continues exactly where it paused."}, {"lane": 1, "text": "Fiber::suspend('s2')", "note": "Suspends again, handing 's2' back."}, {"lane": 0, "text": "resume() returned 's2'", "note": "Main code regains control."}, {"lane": 0, "text": "$fiber->resume('C')", "note": "One more resume."}, {"lane": 1, "text": "resumed with C; return 'done'", "note": "The fiber finishes by returning 'done'."}, {"lane": 0, "text": "resume() returned null", "note": "When the fiber ends, resume() returns null. isTerminated() is true and getReturn() gives 'done'."}]}</script></figure>
+    <p>Facts confirmed by tests:</p>
+    <ul>
+      <li><strong>Stackful.</strong> A fiber can suspend from any call depth: a function calling itself 50 levels deep can still <code>Fiber::suspend()</code> from the bottom.</li>
+      <li><strong>Exceptions cross the boundary both ways.</strong> <code>$fiber-&gt;throw($e)</code> raises the exception inside the fiber at its suspend point; an uncaught exception inside a fiber propagates to whoever called <code>start()</code>/<code>resume()</code>.</li>
+      <li><strong>Misuse throws <code>FiberError</code>:</strong> <em>Cannot suspend outside of a fiber</em>, <em>Cannot resume a fiber that is not suspended</em>, <em>Cannot start a fiber that has already been started</em>. <code>Fiber::getCurrent()</code> is <code>null</code> in main code.</li>
+      <li>A small <strong>round-robin scheduler</strong> is only a loop that starts fibers, then resumes each one until it terminates: two fibers that each suspend once produce <code>a1, b1, a2, b2</code>.</li>
+    </ul>
+    <div class="note"><p>Fibers do not make blocking calls non-blocking by themselves. They give an event loop a way to pause your code while it waits and run other code meanwhile. Without such a loop, <code>Fiber</code> is just a way to write a pausable function.</p></div>
+
+    <h2 id="upgrade">6. Upgrading: what to expect to break</h2>
+    <p>Most upgrade work comes from a few deprecations that turn noisy. Run your test suite with <code>error_reporting(E_ALL)</code> and fail the build on deprecations. Every message below was produced on the stated version.</p>
+    <table>
+      <thead><tr><th>Version</th><th>Change</th><th>What you will see</th></tr></thead>
+      <tbody>
+        <tr><td>8.0</td><td>Number vs non-numeric string comparison</td><td>Silent behaviour change: <code>0 == "abc"</code> is now false</td></tr>
+        <tr><td>8.0</td><td>Arithmetic on non-numeric strings</td><td><code>TypeError: Unsupported operand types: string + int</code></td></tr>
+        <tr><td>8.1</td><td><code>null</code> to a built-in's non-nullable parameter</td><td><em>strlen(): Passing null to parameter #1 ($string) of type string is deprecated</em></td></tr>
+        <tr><td>8.1</td><td>Lossy float to int</td><td><em>Implicit conversion from float 1.5 to int loses precision</em> (array keys, <code>int</code> parameters, int operators)</td></tr>
+        <tr><td>8.2</td><td>Dynamic properties</td><td><em>Creation of dynamic property Plain::$x is deprecated</em>. Fix: declare the property (preferred), add <code>#[AllowDynamicProperties]</code>, or use a <code>WeakMap</code> for data on objects you do not own</td></tr>
+        <tr><td>8.4</td><td>Implicitly nullable parameters</td><td><em>im(): Implicitly marking parameter $x as nullable is deprecated, the explicit nullable type must be used instead</em>. Write <code>?int $x = null</code></td></tr>
+        <tr><td>8.5</td><td>Non-canonical casts</td><td><em>Non-canonical cast (double) is deprecated, use the (float) cast instead</em>; also <code>(boolean)</code>, <code>(integer)</code>, <code>(binary)</code></td></tr>
+        <tr><td>8.5</td><td>Backtick operator; <code>case</code> terminated by <code>;</code></td><td>Deprecated (php.net 8.5 migration guide)</td></tr>
+        <tr><td>8.6</td><td><code>return</code> inside <code>finally</code></td><td><em>Returning from a finally block is deprecated</em>: it silently discards an exception or overwrites the returned value</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="performance">7. OPcache and the JIT, briefly</h2>
+    <p>The JIT arrived in 8.0 as part of OPcache. These are the defaults documented on php.net:</p>
+    <table>
+      <thead><tr><th>Setting</th><th>Before 8.4</th><th>8.4 and later</th></tr></thead>
+      <tbody>
+        <tr><td><code>opcache.jit</code></td><td><code>tracing</code></td><td><code>disable</code></td></tr>
+        <tr><td><code>opcache.jit_buffer_size</code></td><td><code>0</code> (JIT off: a zero buffer disables it)</td><td><code>64M</code></td></tr>
+      </tbody>
+    </table>
+    <p>What it buys you: the original JIT RFC reports a Mandelbrot benchmark more than 4 times faster and <code>bench.php</code> more than 2 times faster, but "it currently doesn't seem to significantly improve real-life apps like WordPress" (326 vs 315 requests per second in its test). So the JIT helps CPU-bound code such as number crunching; a typical request is dominated by I/O and framework code, where OPcache itself matters far more. The runtime-internals topic goes deeper.</p>
+
+    <h2 id="interview">8. Interview questions, with the reasoning</h2>
+    <p>Say the answer in your own words first, then check it against the explanation. Each answer is backed by a test or a php.net page.</p>
+    <details><summary>What is the difference between <code>match</code> and <code>switch</code>?</summary><p><code>match</code> is an expression: it returns a value, compares with <code>===</code>, has no fall-through, and throws <code>UnhandledMatchError</code> when no arm matches (<code>match (1) { '1' =&gt; ..., 1 =&gt; ... }</code> picks the <code>int</code> arm). <code>switch</code> is a statement, compares loosely (<code>==</code>) and falls through without <code>break</code>. Use <code>match</code> when you want exhaustive, value-returning branching.</p></details>
+    <details><summary>Who decides whether <code>strict_types</code> applies to a call: the caller or the callee?</summary><p>For <strong>arguments</strong>, the file that makes the call. A function defined without strict types still rejects <code>"5"</code> for an <code>int</code> parameter when called from a strict file. For the <strong>return value</strong>, the file that defines the function decides. The only widening strict mode allows is <code>int</code> to <code>float</code>.</p></details>
+    <details><summary>What does PHP do with <code>function f(int|string $v)</code> when I pass <code>1.5</code>?</summary><p>It becomes <code>int(1)</code>. For a non-exact match PHP tries int, float, string, bool in that order and picks the first the value can be coerced to; a float is compatible with int, so the fraction is dropped (deprecated since 8.1). Only a float that is too large for an int, such as <code>1e100</code>, falls back to the string <code>"1.0E+100"</code>. If both <code>int</code> and <code>float</code> are in the union and the value is a numeric string, the string's own form decides: <code>"42"</code> is int, <code>"42.0"</code> is float.</p></details>
+    <details><summary>Why is <code>0 == "abc"</code> false in PHP 8 but was true before?</summary><p>PHP 8 changed loose comparison between a number and a <em>non-numeric</em> string: the number is cast to a string and the two strings are compared, so <code>"0"</code> vs <code>"abc"</code> is false. A numeric string such as <code>"0"</code> or <code>"1e2"</code> still compares as a number. Before 8.0 the string was converted to a number (<code>"abc"</code> became 0), which made many comparisons surprisingly true.</p></details>
+    <details><summary>When would you use an enum instead of class constants?</summary><p>When a value must be one of a closed set. Enum cases are real types, so a parameter typed <code>Status</code> rejects anything else; <code>from()</code>/<code>tryFrom()</code> convert from stored values; they can have methods, constants and interfaces; and they are singletons, so <code>===</code> works. Limits: no properties, no instantiation or cloning, no inheritance, and only <code>int</code> or <code>string</code> backing.</p></details>
+    <details><summary>Explain <code>readonly</code>. What does it not protect?</summary><p>A readonly property is typed, can be initialized once and only from inside the class (from 8.4 also from a subclass scope), and cannot be modified afterwards, including <code>$obj-&gt;prop[] = x</code>. It is <strong>shallow</strong>: an object held in a readonly property can still be mutated. To copy an object holding readonly objects you need <code>__clone()</code> reassigning them (allowed since 8.3). In 8.5 you can derive a changed copy with <code>clone($obj, ['prop' =&gt; $v])</code>, only for properties writable from that scope.</p></details>
+    <details><summary>Property hooks versus <code>__get</code>/<code>__set</code> or getter methods?</summary><p>Hooks keep the plain property syntax, are declared per property, are visible to IDEs and static analysis, and can be required by interfaces (<code>public string $name { get; }</code>). A hook with no reference to the stored value makes the property virtual. Magic methods intercept every undeclared access, which hides the API and costs type safety. Remember readonly and hooks cannot be combined.</p></details>
+    <details><summary>What do asymmetric visibility and <code>readonly</code> have in common?</summary><p>From 8.4 a readonly property behaves like <code>protected(set)</code>: the write-scope error message names it, and a subclass can initialize a parent's uninitialized readonly property. Asymmetric visibility (<code>public private(set)</code>) gives the same read/write split for properties that are allowed to change.</p></details>
+    <details><summary>How do fibers differ from threads and from generators?</summary><p>Fibers run on one thread and switch only where code says so (<code>start</code>, <code>resume</code>, <code>suspend</code>), so there is no parallelism and no data race between fibers. Unlike generators, a fiber is <strong>stackful</strong>: it can suspend from any depth of nested calls, not only from the function that contains the <code>yield</code>. They are mainly a building block for event loops (ReactPHP, AMPHP), not something you sprinkle through application code.</p></details>
+    <details><summary>What is <code>#[\Override]</code> for?</summary><p>It documents and enforces that a method overrides something. If the parent method is renamed or removed, PHP raises a compile-time fatal error (<em>... has #[\Override] attribute, but no matching parent method exists</em>) instead of silently leaving you with a method that is never called.</p></details>
+    <details><summary>You upgrade a large codebase to 8.2 and get thousands of dynamic-property deprecations. What do you do?</summary><p>Declare the properties (the preferred fix), add <code>#[\AllowDynamicProperties]</code> to classes that genuinely need it (subclasses inherit it), and use a <code>WeakMap</code> to attach extra data to objects you do not own. <code>stdClass</code> and classes with <code>__set()</code> are unaffected. Avoid hiding the deprecation globally: it points at code the language is steering away from.</p></details>
+    <details><summary>What can go wrong with named arguments?</summary><p>Parameter names become part of the public API: renaming one breaks callers that use it. It also applies to built-in functions, whose parameter names can differ between versions (<code>strlen()</code> used <code>$str</code> in 8.0 and <code>$string</code> from 8.1). Unknown names throw <code>Error</code> (<em>Unknown named parameter $x</em>), and a name that repeats a positional argument throws too.</p></details>
+    <details><summary>What does the JIT actually improve?</summary><p>CPU-bound work: the RFC measured a Mandelbrot benchmark at more than 4 times faster, but found no significant gain for WordPress. Typical web requests spend their time on I/O and framework code, so enabling OPcache matters far more than the JIT. Since 8.4 the JIT is disabled by default.</p></details>
+
+    <h2 id="sources">Sources and verification record</h2>
+    <h3>Primary sources used</h3>
+    <ul>
+      <li>Release announcements: <a href="https://www.php.net/releases/8.0/en.php">8.0</a>, <a href="https://www.php.net/releases/8.1/en.php">8.1</a>, <a href="https://www.php.net/releases/8.2/en.php">8.2</a>, <a href="https://www.php.net/releases/8.3/en.php">8.3</a>, <a href="https://www.php.net/releases/8.4/en.php">8.4</a>, <a href="https://www.php.net/releases/8.5/en.php">8.5</a>, <a href="https://www.php.net/releases/8.6/en.php">8.6</a> (release dates come from php.net's release data).</li>
+      <li><a href="https://www.php.net/supported-versions.php">Supported versions</a> and <a href="https://www.php.net/eol.php">end-of-life branches</a>.</li>
+      <li>Manual: <a href="https://www.php.net/manual/en/language.types.declarations.php">type declarations</a>, <a href="https://www.php.net/manual/en/language.types.type-juggling.php">type juggling</a> (union coercion table), <a href="https://www.php.net/manual/en/opcache.configuration.php">OPcache configuration</a>.</li>
+      <li>Migration guides: <a href="https://www.php.net/manual/en/migration80.php">8.0</a>, <a href="https://www.php.net/manual/en/migration81.php">8.1</a>, <a href="https://www.php.net/manual/en/migration82.php">8.2</a>, <a href="https://www.php.net/manual/en/migration83.php">8.3</a>, <a href="https://www.php.net/manual/en/migration84.php">8.4</a>, <a href="https://www.php.net/manual/en/migration85.php">8.5</a>, <a href="https://www.php.net/manual/en/migration86.php">8.6</a>.</li>
+      <li><a href="https://wiki.php.net/rfc/jit">PHP JIT RFC</a> for the benchmark figures.</li>
+    </ul>
+    <h3>How the examples were verified</h3>
+    <ul>
+      <li>49 test scripts in <code>_learn_verify/php-8/tests/</code>, one per topic. Each declares the version that introduced the feature (<code>// min: 8.x</code>).</li>
+      <li>The runner executes every test on PHP <strong>8.0.30, 8.1.34, 8.2.36, 8.3.37, 8.4.28, 8.5.13 and 8.6.0</strong> (official <code>php:*-cli</code> Docker images, 343 runs) and checks that each test <strong>passes from its minimum version and fails on the version before it</strong>. Result on Dec 4, 2026: <strong>0 mismatches</strong>.</li>
+      <li>Compile-time errors were checked in a separate PHP process so the exact fatal message could be read.</li>
+      <li>Re-run everything with <code>_learn_verify/php-8/run.sh</code> (Docker required).</li>
+    </ul>
+    <h3>Known limits</h3>
+    <ul>
+      <li>Error wording changes between releases. Where the wording differs, this page names both or says which version it quotes.</li>
+      <li>This page does not cover everything in 8.x (for example the stream error-handling API and the Polling API in 8.6, or the 8.5 persistent cURL share handles), only what matters for understanding the language and answering questions about it.</li>
+      <li>If a claim turns out to be wrong, add a test that proves the correct behaviour before editing the page, so the mistake cannot return.</li>
+    </ul>
   </article>
 </div>
 <script src="/learn/learn.js"></script>
