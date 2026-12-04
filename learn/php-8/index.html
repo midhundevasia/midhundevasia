@@ -435,7 +435,7 @@ $fiber-&gt;getReturn();                        // 'done'</code></pre><figure cla
     <div class="note"><p>Fibers do not make blocking calls non-blocking by themselves. They give an event loop a way to pause your code while it waits and run other code meanwhile. Without such a loop, <code>Fiber</code> is just a way to write a pausable function.</p></div>
 
     <h2 id="upgrade">6. Upgrading: what to expect to break</h2>
-    <p>Most upgrade work comes from a few deprecations that turn noisy. Run your test suite with <code>error_reporting(E_ALL)</code> and fail the build on deprecations. Every message below was produced on the stated version.</p>
+    <p>Most upgrade work comes from a few deprecations that turn noisy. Run your test suite with <code>error_reporting(E_ALL)</code> and fail the build on deprecations.</p>
     <table>
       <thead><tr><th>Version</th><th>Change</th><th>What you will see</th></tr></thead>
       <tbody>
