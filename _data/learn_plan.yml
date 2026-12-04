@@ -1,0 +1,290 @@
+# Study roadmap shown on /learn/.
+# A topic becomes a link when a page in learn/ has `learn_id:` equal to the topic id.
+# priority: P0 (core) / P1 (important) / P2 (differentiator). days: slot in the 30-day plan.
+# status of a page comes from its own front matter: draft -> verified. No page yet = planned.
+
+- id: php-symfony
+  title: PHP and Symfony
+  blurb: The core of the resume. Understand the runtime, the framework internals and why things are designed the way they are.
+  topics:
+    - id: php8
+      title: PHP 8.x deep dive
+      priority: P0
+      days: "4–5"
+      summary: The type system, enums, readonly, attributes, fibers, property hooks and what each release really changed.
+      covers: [Type system and variance, Enums, readonly and property hooks, Attributes and reflection, Fibers, Version-by-version changes 8.0 to 8.5, Deprecations to watch]
+    - id: php-internals
+      title: PHP runtime internals
+      priority: P0
+      days: "4–5"
+      summary: What happens between a request arriving and a response leaving. Memory, OPcache, the JIT and PHP-FPM.
+      covers: [Request lifecycle and PHP-FPM process model, Zend engine, opcodes and OPcache, JIT and when it helps, Reference counting, copy-on-write and garbage collection, Autoloading and PSR-4, Why PHP is share-nothing]
+    - id: solid-patterns
+      title: SOLID and design patterns in PHP
+      priority: P0
+      days: "5–6"
+      summary: Each principle and the patterns you actually use, with the trade-offs and when not to apply them.
+      covers: [SOLID with real refactors, Creational, structural and behavioural patterns in use, Composition over inheritance, Dependency inversion vs dependency injection, Common misuse and over-engineering]
+    - id: clean-hexagonal
+      title: Clean, hexagonal and modular architecture
+      priority: P0
+      days: "6–7"
+      summary: Ports and adapters, layering rules, modular monoliths and how to keep boundaries honest in a Symfony codebase.
+      covers: [Hexagonal architecture ports and adapters, Clean architecture dependency rule, Modular monolith boundaries, Domain model vs persistence model, Enforcing boundaries with tooling, Pragmatic DDD concepts]
+    - id: symfony-di
+      title: Symfony service container and dependency injection
+      priority: P0
+      days: "6–7"
+      summary: How the container is compiled, autowiring, tags, compiler passes and lazy services.
+      covers: [Container compilation and caching, Autowiring and autoconfiguration, Service tags and compiler passes, Lazy services and service locators, Scopes, decoration and factories, Debugging the container]
+    - id: symfony-kernel
+      title: HttpKernel, routing and the event dispatcher
+      priority: P0
+      days: "7–8"
+      summary: The request lifecycle from front controller to response, kernel events and how to extend it safely.
+      covers: [Front controller to response, Kernel events and their order, Event listeners vs subscribers, Routing and argument resolvers, Controllers, serialization and validation, Caching and sub-requests]
+    - id: symfony-messenger
+      title: Symfony Messenger
+      priority: P0
+      days: "8–9"
+      summary: Buses, handlers, transports, retries and failure transports, and how Messenger maps onto RabbitMQ.
+      covers: [Message, handler, bus and middleware, Transports and the AMQP transport, Retry strategy and failure transport, Routing, async and sync handling, Idempotent handlers, Workers in production, Testing handlers]
+    - id: symfony-security
+      title: Symfony security
+      priority: P0
+      days: "8–9"
+      summary: Firewalls, authenticators, voters and access control, with token and JWT based API patterns.
+      covers: [Firewalls and authenticators, User providers and password hashing, Voters and access decision, Stateless API authentication, CSRF and session handling, Common misconfigurations]
+    - id: php-testing
+      title: Testing, mocking and static analysis
+      priority: P0
+      days: "9–10"
+      summary: PHPUnit, test doubles vs fakes, integration and functional tests, and PHPStan or Psalm in CI.
+      covers: [Test pyramid and what to test, Mocks, stubs and fakes, Integration tests with a real database, Functional tests in Symfony, Static analysis levels and baselines, Mutation testing basics]
+
+- id: apis
+  title: API design
+  blurb: Designing, securing and evolving HTTP APIs, with API Platform as the working example.
+  topics:
+    - id: rest-design
+      title: REST API design
+      priority: P0
+      days: "7–8"
+      summary: Resources, methods and status codes, idempotency, errors and the mistakes that make APIs painful.
+      covers: [Resource modelling, HTTP semantics, safe and idempotent methods, Status codes that matter, Problem details error format, Conditional requests and ETags, Idempotency keys for POST, OpenAPI as the contract]
+    - id: api-platform
+      title: API Platform
+      priority: P0
+      days: "7–8"
+      summary: State providers and processors, filters, pagination, serialization and how the OpenAPI document is produced.
+      covers: [Resources and operations, State providers and processors, Serialization groups and DTOs, Filters and pagination, Validation and error responses, Security and OpenAPI output, Performance pitfalls]
+    - id: api-pagination
+      title: Pagination, filtering and versioning
+      priority: P0
+      days: "8–9"
+      summary: Offset vs keyset pagination, filter design, versioning strategies and deprecation without breaking clients.
+      covers: [Offset pagination and its cost, Keyset or cursor pagination, Filtering and sorting design, Versioning strategies, Backwards-compatible changes, Rate limiting, Webhooks and delivery guarantees]
+    - id: api-security
+      title: API security
+      priority: P0
+      days: "9–10"
+      summary: Authentication and authorization, OAuth 2.0 and OpenID Connect, JWT pitfalls and the OWASP API risks.
+      covers: [OAuth 2.0 flows and OpenID Connect, JWT structure and pitfalls, Authorization models, OWASP API Security Top 10, CORS, Input validation and injection, Webhook signature verification]
+
+- id: databases
+  title: Databases
+  blurb: What the database does with your query, why it is slow or locked, and how the ORM sits on top.
+  topics:
+    - id: mysql-indexing
+      title: MySQL indexing and execution plans
+      priority: P0
+      days: "5–6"
+      summary: How InnoDB indexes work, how to read EXPLAIN and how the optimizer picks a plan.
+      covers: [B-tree and clustered index structure, Composite indexes and the leftmost prefix rule, Covering indexes, Reading EXPLAIN and EXPLAIN ANALYZE, Optimizer statistics and hints, When indexes are not used]
+    - id: sql-optimization
+      title: SQL query optimization
+      priority: P0
+      days: "6–7"
+      summary: A repeatable method for finding and fixing slow queries, including the N+1 problem and joins.
+      covers: [Slow query log and profiling, Join strategies, N+1 and batching, Pagination queries at scale, Subqueries, CTEs and window functions, Schema changes without downtime]
+    - id: transactions
+      title: Transactions, isolation levels and deadlocks
+      priority: P0
+      days: "7–8"
+      summary: ACID, MVCC, the four isolation levels, locking in InnoDB and how deadlocks form and are handled.
+      covers: [ACID properties, MVCC and read views, Isolation levels and anomalies, InnoDB row, gap and next-key locks, Deadlocks and retry strategy, Optimistic vs pessimistic locking, MySQL vs PostgreSQL differences]
+    - id: doctrine
+      title: Doctrine ORM internals
+      priority: P0
+      days: "8–9"
+      summary: Unit of Work, identity map, change tracking, hydration and the performance traps of flush.
+      covers: [Unit of Work and flush, Identity map, Change tracking policies, Associations and lazy loading, Hydration modes, Batch processing and memory, N+1 and fetch joins, Migrations]
+    - id: schema-design
+      title: Schema design and database choices
+      priority: P1
+      days: "9–10"
+      summary: Normalization, keys, constraints, and choosing between MySQL, PostgreSQL and SQLite.
+      covers: [Normalization and when to denormalize, Keys, constraints and data types, JSON columns, Migrations strategy, MySQL vs PostgreSQL vs SQLite, Replication and read replicas]
+    - id: caching
+      title: Caching and Redis
+      priority: P2
+      days: "10"
+      summary: Where to cache, how to invalidate, stampedes and the Redis data structures worth knowing.
+      covers: [Cache layers and HTTP caching, Cache-aside and write-through, Invalidation and stampedes, Redis data types and TTL, Symfony Cache, Rate limiting with Redis]
+
+- id: system-design
+  title: System design and distributed systems
+  blurb: Designing for scale and failure, and explaining the trade-offs out loud.
+  topics:
+    - id: sd-approach
+      title: How to approach a system design problem
+      priority: P0
+      days: "11–12"
+      summary: "A repeatable framework: requirements, estimates, API, data model, scaling, failure modes and trade-offs."
+      covers: [Clarifying requirements, Back-of-envelope estimation, API and data model first, Scaling reads and writes, Identifying failure modes, Communicating trade-offs]
+    - id: distributed-basics
+      title: Distributed systems fundamentals
+      priority: P0
+      days: "11–13"
+      summary: Consistency, CAP and PACELC, timeouts, retries and backoff, circuit breakers and fault tolerance.
+      covers: [CAP and PACELC, Consistency models, Timeouts, retries and backoff, Circuit breaker and bulkhead, Horizontal scaling and statelessness, Load balancing, Leader election basics]
+    - id: sd-rest-api
+      title: Design a scalable REST API
+      priority: P0
+      days: "12–13"
+      summary: "A worked design from one server to many: caching, database scaling, rate limits and observability."
+      covers: [Stateless services and load balancing, Database scaling and replicas, Caching layers, Rate limiting, Pagination at scale, Monitoring and SLOs]
+    - id: rabbitmq
+      title: RabbitMQ in depth
+      priority: P1
+      days: "13–14"
+      summary: Exchanges, queues, acknowledgements, confirms, quorum queues, dead-lettering and retry topologies.
+      covers: [AMQP model, Exchange types and routing, Acks, nacks and prefetch, Publisher confirms, Quorum queues and durability, Dead-letter exchanges and TTL, Retry and delay patterns, Cluster behaviour and failure modes]
+    - id: outbox
+      title: Outbox, inbox, idempotency and sagas
+      priority: P0
+      days: "14–15"
+      summary: Keeping a database and a broker consistent, handling duplicates and coordinating multi-step workflows.
+      covers: [Dual-write problem, Transactional outbox, Inbox and idempotent consumers, Delivery guarantees, Saga orchestration vs choreography, Why distributed transactions are avoided]
+    - id: sd-notifications
+      title: Design an asynchronous notification system
+      priority: P0
+      days: "15–16"
+      summary: Queues, fan-out, retries, dead-letter handling, deduplication and rate limits per channel.
+      covers: [Requirements and channels, Queue topology, Fan-out and priorities, Retries and dead-lettering, Deduplication and idempotency, Provider failures and rate limits, Observability]
+    - id: microservices
+      title: Microservices and modular monoliths
+      priority: P0
+      days: "16–17"
+      summary: When to split, how to split and how to migrate a monolith step by step without a rewrite.
+      covers: [Monolith vs modular monolith vs microservices, Service boundaries, Strangler fig migration, Data ownership and shared databases, Inter-service communication, Operational cost]
+    - id: event-driven
+      title: Event-driven architecture
+      priority: P1
+      days: "17–18"
+      summary: Events vs commands, choreography, schema evolution, CQRS and event sourcing in proportion.
+      covers: [Events vs commands, Event schema and versioning, Choreography vs orchestration, CQRS basics, Event sourcing trade-offs, Webhooks as events]
+    - id: observability
+      title: Observability and production monitoring
+      priority: P1
+      days: "18–19"
+      summary: Logs, metrics and traces, OpenTelemetry and Prometheus, and how to debug production with them.
+      covers: [Logs, metrics and traces, OpenTelemetry concepts, Prometheus metric types and labels, Alerting and SLOs, Tracing across async boundaries, Using New Relic and Kibana effectively]
+
+- id: devops
+  title: Docker, Kubernetes and delivery
+  blurb: How the application is packaged, run and shipped.
+  topics:
+    - id: docker
+      title: Docker in depth
+      priority: P1
+      days: "17–18"
+      summary: Images, layers, namespaces and cgroups, multi-stage builds and production-ready PHP images.
+      covers: [Images, layers and caching, Namespaces and cgroups, Multi-stage builds, Networking and volumes, PHP images and security hardening, Docker Compose for development]
+    - id: kubernetes
+      title: Kubernetes core concepts
+      priority: P1
+      days: "18–19"
+      summary: Pods, Deployments, Services, probes, resources, autoscaling and how a rollout actually works.
+      covers: [Control plane and nodes, Pods, ReplicaSets and Deployments, Services and Ingress, Probes, requests and limits, ConfigMaps and Secrets, HPA and rollouts, Debugging a failing pod]
+    - id: eks-aws
+      title: Amazon EKS and AWS essentials
+      priority: P1
+      days: "19"
+      summary: What EKS manages for you, IAM roles for service accounts, load balancing and the surrounding AWS services.
+      covers: [EKS architecture, IAM and IRSA, Networking and load balancers, ECR, RDS and managed services, Cost and scaling basics]
+    - id: gitlab-cicd
+      title: GitLab CI/CD and deployment strategies
+      priority: P1
+      days: "19–20"
+      summary: Pipeline structure, runners, caching and artifacts, and rolling, blue-green and canary releases.
+      covers: [Stages, jobs and runners, Caching and artifacts, Environments and approvals, Rolling, blue-green and canary, Database migrations in deploys, Pipeline security and secrets]
+
+- id: go-ai
+  title: Go and AI tooling
+  blurb: The differentiators. Enough depth to discuss design choices, not to compete with full-time specialists.
+  topics:
+    - id: go-essentials
+      title: Go for a PHP developer
+      priority: P2
+      days: "20"
+      summary: Types, interfaces, errors, goroutines, channels and context, framed by what differs from PHP.
+      covers: [Types, structs and interfaces, Error handling, Goroutines and channels, Context and cancellation, Packages and modules, Testing, Where Go fits next to PHP]
+    - id: mcp-agents
+      title: Model Context Protocol and AI agents
+      priority: P2
+      days: "20"
+      summary: What MCP is, how a server and client talk, tool design and how it connects to your FineMCP work.
+      covers: [MCP architecture, Tools, resources and prompts, Transports, Designing safe tools, Agents and tool use, Evaluating agent output]
+
+- id: coding
+  title: Coding rounds
+  blurb: Fluency with the data structures and problems that come up in live coding.
+  topics:
+    - id: dsa
+      title: Data structures and algorithm patterns
+      priority: P1
+      days: "4–10"
+      summary: The patterns behind most questions, with complexity analysis and PHP implementations.
+      covers: [Arrays and hash maps, Two pointers and sliding window, Stacks, queues and heaps, Trees and graphs, Binary search, Recursion and dynamic programming, Big-O reasoning]
+    - id: coding-exercises
+      title: Practical coding exercises
+      priority: P1
+      days: "4–10"
+      summary: "Short realistic tasks: an LRU cache, a rate limiter, a retry wrapper, a small parser. Each with tests."
+      covers: [LRU cache, Rate limiter, Retry with backoff, Job queue worker, Parsing and validation, Writing tests as you code]
+
+- id: senior
+  title: Senior engineer discussions
+  blurb: Scenario questions answered with structure. Built from your own experience, not textbook stories.
+  topics:
+    - id: legacy-redesign
+      title: Redesigning a legacy PHP application
+      priority: P0
+      days: "21–23"
+      summary: "A step-by-step approach: characterize, test, carve out seams, migrate incrementally and measure."
+      covers: [Characterization tests, Finding seams, Strangler approach, Upgrading PHP and dependencies, Migrating to Symfony MVC, Measuring progress and risk]
+    - id: slow-api
+      title: Diagnosing and fixing a slow API
+      priority: P0
+      days: "21–23"
+      summary: Measure first. A layered method from the client to the database, with the usual causes and fixes.
+      covers: [Defining slow with percentiles, Tracing the request, Database and N+1, Caching and payload size, Async offloading, Verifying the fix]
+    - id: incidents
+      title: Production incidents and post-mortems
+      priority: P0
+      days: "23–25"
+      summary: How to tell an incident story clearly, and how to run the investigation and the blameless review.
+      covers: [Incident response steps, Root cause vs trigger, Blameless post-mortems, Telling the story with STAR, Preventing recurrence]
+    - id: leadership
+      title: Technical leadership
+      priority: P0
+      days: "24–27"
+      summary: Architectural disagreements, code quality across a team, review standards, ADRs and mentoring.
+      covers: [Decision records, Handling disagreement, Code review standards, Quality gates and metrics, Mentoring and delegation, Communicating with managers and product]
+    - id: behavioural
+      title: Introduction, behavioural and managerial rounds
+      priority: P0
+      days: "26–30"
+      summary: Your professional introduction, the stories you need ready and how to answer managerial questions.
+      covers: [Two-minute introduction, Story bank with STAR, Strengths, gaps and motivation, Compensation and notice period, Questions to ask the interviewer]

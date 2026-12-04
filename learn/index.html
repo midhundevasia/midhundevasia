@@ -4,11 +4,21 @@ permalink: /learn/
 sitemap: false
 ---
 {%- comment -%}
-  Private study notes. Not linked from the site menu or pages, left out of the sitemap, marked noindex.
-  Every page with `learn: true` in its front matter shows up here automatically (see _learn_template/).
+  Private study roadmap. Not linked from the site menu or pages, left out of the sitemap, marked noindex.
+  The plan lives in _data/learn_plan.yml. A topic becomes a link when a page in learn/ has `learn_id:` equal to its id.
+  Pages with `learn: true` whose learn_id is not in the plan are listed under "Other notes".
 {%- endcomment -%}
-{%- assign topics = site.pages | where_exp: "p", "p.learn" | sort: "title" -%}
-{%- assign groups = topics | group_by: "section" | sort: "name" -%}
+{%- assign learn_pages = site.pages | where_exp: "p", "p.learn" -%}
+{%- assign plan_ids = "" -%}
+{%- assign total = 0 -%}{%- assign ready = 0 -%}{%- assign verified = 0 -%}
+{%- for track in site.data.learn_plan -%}
+  {%- for t in track.topics -%}
+    {%- assign total = total | plus: 1 -%}
+    {%- assign plan_ids = plan_ids | append: "|" | append: t.id | append: "|" -%}
+    {%- assign pg = learn_pages | where: "learn_id", t.id | first -%}
+    {%- if pg -%}{%- assign ready = ready | plus: 1 -%}{%- if pg.status == "verified" -%}{%- assign verified = verified | plus: 1 -%}{%- endif -%}{%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -23,38 +33,75 @@ sitemap: false
 </head>
 <body>
 <a class="skip" href="#list">Skip to topics</a>
-<div class="l-top"><span>Notes &amp; references</span><span>{{ topics.size }} topic{% if topics.size != 1 %}s{% endif %}</span></div>
+<div class="l-top"><span>Notes &amp; references</span><span>{{ total }} topics · {{ ready }} written · {{ verified }} verified</span></div>
 <main class="l-wrap">
   <div>
     <header class="l-hero">
       <h1>Learn</h1>
-      <p>Tutorials and cheat sheets for study, interview prep and day-to-day reference.</p>
+      <p>A study plan for backend engineering: understand each topic from the inside, then practise explaining it.</p>
     </header>
+
+    <ol class="l-phases" aria-label="30-day plan">
+      <li><b>Days 1–3</b><span>Get interview-ready</span><small>Resume, profiles, introduction, start applying</small></li>
+      <li><b>Days 4–10</b><span>Technical refresh</span><small>PHP, Symfony, APIs, Doctrine, SQL, coding</small></li>
+      <li><b>Days 11–20</b><span>Advanced preparation</span><small>System design, messaging, Docker, Kubernetes, CI/CD</small></li>
+      <li><b>Days 21–30</b><span>Interview conversion</span><small>Scenarios, mocks, behavioural and managerial rounds</small></li>
+    </ol>
+
+    <details class="l-how">
+      <summary>How every topic page is built and verified</summary>
+      <div>
+        <p><strong>Structure.</strong> Mental model, how it works inside, a runnable example, an animated diagram of the real mechanism, common mistakes, then interview questions with the reasoning behind each answer.</p>
+        <p><strong>Verification.</strong> Claims are checked against primary sources (language manuals, framework docs and source, database manuals, RFCs, the project's own documentation). Every page lists its sources, the versions it was tested on and the date. Code is executed before it is published.</p>
+        <p><strong>Status.</strong> <span class="st st-planned">Planned</span> not written yet · <span class="st st-draft">Draft</span> written, not yet verified · <span class="st st-verified">Verified</span> sources checked and code run.</p>
+      </div>
+    </details>
 
     <div class="l-tools" role="search">
       <input id="q" class="l-search" type="search" placeholder="Search topics, tags…" aria-label="Search topics" autocomplete="off">
-      <button type="button" class="l-chip" data-section="" aria-pressed="true">All</button>
-      {%- for g in groups -%}
-      <button type="button" class="l-chip" data-section="{{ g.name | escape }}" aria-pressed="false">{{ g.name }}</button>
-      {%- endfor -%}
+      <button type="button" class="l-chip" data-f="" aria-pressed="true">All</button>
+      <button type="button" class="l-chip" data-f="P0" aria-pressed="false">P0 core</button>
+      <button type="button" class="l-chip" data-f="P1" aria-pressed="false">P1</button>
+      <button type="button" class="l-chip" data-f="P2" aria-pressed="false">P2</button>
+      <button type="button" class="l-chip" data-f="ready" aria-pressed="false">Written</button>
     </div>
 
     <div id="list">
-      {%- for g in groups -%}
-      <section class="l-group" data-section="{{ g.name | escape }}">
-        <h2>{{ g.name }}</h2>
-        {%- assign items = g.items | sort: "order" -%}
-        {%- for p in items -%}
-        <a class="l-card" href="{{ p.url }}" data-search="{{ p.title | downcase | escape }} {{ p.summary | downcase | escape }} {{ p.tags | join: ' ' | downcase | escape }}">
-          <span class="l-title">{{ p.title }}</span>
-          <span class="l-sum">{{ p.summary }}</span>
-          <span class="l-side">{% if p.level %}{{ p.level }}<br>{% endif %}{% if p.updated %}Updated {{ p.updated | date: "%b %-d, %Y" }}{% endif %}</span>
-          {%- if p.tags -%}<span class="l-tags">{% for t in p.tags %}<span class="pill">{{ t }}</span>{% endfor %}</span>{%- endif -%}
-        </a>
+      {%- for track in site.data.learn_plan -%}
+      <section class="l-group">
+        <h2>{{ track.title }}</h2>
+        <p class="l-blurb">{{ track.blurb }}</p>
+        {%- for t in track.topics -%}
+        {%- assign pg = learn_pages | where: "learn_id", t.id | first -%}
+        {%- if pg -%}{%- assign state = pg.status | default: "draft" -%}{%- else -%}{%- assign state = "planned" -%}{%- endif -%}
+        <article class="t-row" data-pri="{{ t.priority }}" data-state="{{ state }}" data-search="{{ t.title | downcase | escape }} {{ t.summary | downcase | escape }} {{ t.covers | join: ' ' | downcase | escape }} {{ pg.tags | join: ' ' | downcase | escape }}">
+          <div class="t-head">
+            <h3 class="t-title">{% if pg %}<a href="{{ pg.url }}">{{ t.title }}</a>{% else %}{{ t.title }}{% endif %}</h3>
+            <span class="t-pills"><span class="pri pri-{{ t.priority | downcase }}">{{ t.priority }}</span><span class="st st-{{ state }}">{{ state | capitalize }}</span><span class="t-days">Days {{ t.days }}</span></span>
+          </div>
+          <p class="t-sum">{{ t.summary }}</p>
+          <details class="t-more"><summary>What it covers</summary><ul>{% for c in t.covers %}<li>{{ c }}</li>{% endfor %}</ul></details>
+        </article>
         {%- endfor -%}
       </section>
       {%- endfor -%}
-      {%- if topics.size == 0 -%}<p class="l-empty">No topics yet. Copy <code>_learn_template/page.html</code> into <code>learn/&lt;topic&gt;/index.html</code>.</p>{%- endif -%}
+
+      {%- assign others = "" | split: "" -%}
+      {%- for p in learn_pages -%}
+        {%- assign key = "|" | append: p.learn_id | append: "|" -%}
+        {%- unless plan_ids contains key -%}{%- assign others = others | push: p -%}{%- endunless -%}
+      {%- endfor -%}
+      {%- if others.size > 0 -%}
+      <section class="l-group">
+        <h2>Other notes</h2>
+        {%- for p in others -%}
+        <article class="t-row" data-pri="" data-state="{{ p.status | default: 'draft' }}" data-search="{{ p.title | downcase | escape }} {{ p.summary | downcase | escape }} {{ p.tags | join: ' ' | downcase | escape }}">
+          <div class="t-head"><h3 class="t-title"><a href="{{ p.url }}">{{ p.title }}</a></h3><span class="t-pills"><span class="st st-{{ p.status | default: 'draft' }}">{{ p.status | default: "draft" | capitalize }}</span></span></div>
+          <p class="t-sum">{{ p.summary }}</p>
+        </article>
+        {%- endfor -%}
+      </section>
+      {%- endif -%}
     </div>
     <p id="none" class="l-empty" hidden>Nothing matches that search.</p>
   </div>
@@ -62,23 +109,24 @@ sitemap: false
 <script>
 (function () {
   var q = document.getElementById('q'), none = document.getElementById('none');
-  var chips = document.querySelectorAll('.l-chip'), section = '';
+  var chips = document.querySelectorAll('.l-chip'), f = '';
   function apply() {
     var term = q.value.trim().toLowerCase(), shown = 0;
     document.querySelectorAll('.l-group').forEach(function (g) {
       var any = 0;
-      g.querySelectorAll('.l-card').forEach(function (c) {
-        var ok = (!section || g.dataset.section === section) && (!term || c.dataset.search.indexOf(term) > -1);
-        c.hidden = !ok; if (ok) any++;
+      g.querySelectorAll('.t-row').forEach(function (r) {
+        var okF = !f || (f === 'ready' ? r.dataset.state !== 'planned' : r.dataset.pri === f);
+        var ok = okF && (!term || r.dataset.search.indexOf(term) > -1);
+        r.hidden = !ok; if (ok) any++;
       });
       g.hidden = !any; shown += any;
     });
-    none.hidden = shown > 0 || !document.querySelector('.l-card');
+    none.hidden = shown > 0;
   }
   q.addEventListener('input', apply);
   chips.forEach(function (b) {
     b.addEventListener('click', function () {
-      section = b.dataset.section;
+      f = b.dataset.f;
       chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       apply();
     });

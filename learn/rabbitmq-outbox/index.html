@@ -1,5 +1,7 @@
 ---
 learn: true
+learn_id: rabbitmq
+status: draft
 title: "RabbitMQ and the Outbox pattern"
 summary: How RabbitMQ routes and delivers messages, why a database write plus a publish is not atomic, and how the Outbox pattern fixes it.
 section: Messaging
@@ -39,6 +41,7 @@ sitemap: false
   <article id="main">
     <h1>RabbitMQ and the Outbox pattern</h1>
     <p class="l-meta"><span>Updated Dec 4, 2026</span><span>·</span><span>12 min read</span><span>·</span><span>Intermediate</span></p>
+    <div class="warn"><p><strong>Draft, not yet verified.</strong> Written from memory and not yet checked against the RabbitMQ docs or run. It will be re-written and split into "RabbitMQ in depth" and "Outbox, inbox, idempotency and sagas" under the verification process.</p></div>
     <p class="l-lead">Part one is how RabbitMQ moves a message from producer to consumer. Part two is the classic trap that appears the moment you combine a database with a broker, and the pattern that avoids it.</p>
 
     <h2 id="model">The RabbitMQ model</h2>
