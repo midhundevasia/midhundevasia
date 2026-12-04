@@ -59,7 +59,7 @@ i(null);     // TypeError, null is never coerced for your own functions
 
 // With declare(strict_types=1) in the calling file:
 i("5");      // TypeError: i(): Argument #1 ($x) must be of type int, string given</code></pre>
-    <div class="warn"><p><strong>Strictness belongs to the caller.</strong> It is decided by the file that makes the call, not the file that defines the function. A function defined in a non-strict file still rejects <code>"5"</code> when it is called from a strict file. A return value follows the strictness of the file that <em>defines</em> the function. (Tested: <code>t81</code>.)</p></div>
+    <div class="warn"><p><strong>Strictness belongs to the caller.</strong> It is decided by the file that makes the call, not the file that defines the function. A function defined in a non-strict file still rejects <code>"5"</code> when it is called from a strict file. A return value follows the strictness of the file that <em>defines</em> the function.</p></div>
 
     <h3>Union types and how a value is chosen</h3>
     <p>With a union such as <code>int|string</code>, an exact match is kept as is. Otherwise, in weak mode, PHP tries the targets in this fixed order: <strong>int, float, string, bool</strong>, and uses the first one the value can be coerced to. If the value is a numeric string and both <code>int</code> and <code>float</code> are in the union, the string's own numeric form decides: <code>"42"</code> becomes int, <code>"42.0"</code> becomes float.</p>
