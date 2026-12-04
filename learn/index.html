@@ -10,13 +10,13 @@ sitemap: false
 {%- endcomment -%}
 {%- assign learn_pages = site.pages | where_exp: "p", "p.learn" -%}
 {%- assign plan_ids = "" -%}
-{%- assign total = 0 -%}{%- assign ready = 0 -%}{%- assign verified = 0 -%}
+{%- assign total = 0 -%}{%- assign ready = 0 -%}
 {%- for track in site.data.learn_plan -%}
   {%- for t in track.topics -%}
     {%- assign total = total | plus: 1 -%}
     {%- assign plan_ids = plan_ids | append: "|" | append: t.id | append: "|" -%}
     {%- assign pg = learn_pages | where: "learn_id", t.id | first -%}
-    {%- if pg -%}{%- assign ready = ready | plus: 1 -%}{%- if pg.status == "verified" -%}{%- assign verified = verified | plus: 1 -%}{%- endif -%}{%- endif -%}
+    {%- if pg -%}{%- assign ready = ready | plus: 1 -%}{%- endif -%}
   {%- endfor -%}
 {%- endfor -%}
 <!doctype html>
@@ -33,7 +33,7 @@ sitemap: false
 </head>
 <body>
 <a class="skip" href="#list">Skip to topics</a>
-<div class="l-top"><span>Notes &amp; references</span><span>{{ total }} topics · {{ ready }} written · {{ verified }} verified</span></div>
+<div class="l-top"><span>Notes &amp; references</span><span>{{ total }} topics · {{ ready }} written</span></div>
 <main class="l-wrap">
   <div>
     <header class="l-hero">
@@ -58,7 +58,6 @@ sitemap: false
         <article class="t-row" data-pri="{{ t.priority }}" data-state="{{ state }}" data-search="{{ t.title | downcase | escape }} {{ t.summary | downcase | escape }} {{ t.covers | join: ' ' | downcase | escape }} {{ pg.tags | join: ' ' | downcase | escape }}">
           <div class="t-head">
             <h3 class="t-title">{% if pg %}<a href="{{ pg.url }}">{{ t.title }}</a>{% else %}{{ t.title }}{% endif %}</h3>
-            <span class="t-pills"><span class="pri pri-{{ t.priority | downcase }}">{{ t.priority }}</span><span class="st st-{{ state }}">{{ state | capitalize }}</span><span class="t-days">Days {{ t.days }}</span></span>
           </div>
           <p class="t-sum">{{ t.summary }}</p>
           <details class="t-more"><summary>What it covers</summary><ul>{% for c in t.covers %}<li>{{ c }}</li>{% endfor %}</ul></details>
@@ -77,7 +76,7 @@ sitemap: false
         <h2>Other notes</h2>
         {%- for p in others -%}
         <article class="t-row" data-pri="" data-state="{{ p.status | default: 'draft' }}" data-search="{{ p.title | downcase | escape }} {{ p.summary | downcase | escape }} {{ p.tags | join: ' ' | downcase | escape }}">
-          <div class="t-head"><h3 class="t-title"><a href="{{ p.url }}">{{ p.title }}</a></h3><span class="t-pills"><span class="st st-{{ p.status | default: 'draft' }}">{{ p.status | default: "draft" | capitalize }}</span></span></div>
+          <div class="t-head"><h3 class="t-title"><a href="{{ p.url }}">{{ p.title }}</a></h3></div>
           <p class="t-sum">{{ p.summary }}</p>
         </article>
         {%- endfor -%}
