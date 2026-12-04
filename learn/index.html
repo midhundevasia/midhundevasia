@@ -41,29 +41,10 @@ sitemap: false
       <p>A study plan for backend engineering: understand each topic from the inside, then practise explaining it.</p>
     </header>
 
-    <ol class="l-phases" aria-label="30-day plan">
-      <li><b>Days 1–3</b><span>Get interview-ready</span><small>Resume, profiles, introduction, start applying</small></li>
-      <li><b>Days 4–10</b><span>Technical refresh</span><small>PHP, Symfony, APIs, Doctrine, SQL, coding</small></li>
-      <li><b>Days 11–20</b><span>Advanced preparation</span><small>System design, messaging, Docker, Kubernetes, CI/CD</small></li>
-      <li><b>Days 21–30</b><span>Interview conversion</span><small>Scenarios, mocks, behavioural and managerial rounds</small></li>
-    </ol>
 
-    <details class="l-how">
-      <summary>How every topic page is built and verified</summary>
-      <div>
-        <p><strong>Structure.</strong> Mental model, how it works inside, a runnable example, an animated diagram of the real mechanism, common mistakes, then interview questions with the reasoning behind each answer.</p>
-        <p><strong>Verification.</strong> Claims are checked against primary sources (language manuals, framework docs and source, database manuals, RFCs, the project's own documentation). Every page lists its sources, the versions it was tested on and the date. Code is executed before it is published.</p>
-        <p><strong>Status.</strong> <span class="st st-planned">Planned</span> not written yet · <span class="st st-draft">Draft</span> written, not yet verified · <span class="st st-verified">Verified</span> sources checked and code run.</p>
-      </div>
-    </details>
 
     <div class="l-tools" role="search">
       <input id="q" class="l-search" type="search" placeholder="Search topics, tags…" aria-label="Search topics" autocomplete="off">
-      <button type="button" class="l-chip" data-f="" aria-pressed="true">All</button>
-      <button type="button" class="l-chip" data-f="P0" aria-pressed="false">P0 core</button>
-      <button type="button" class="l-chip" data-f="P1" aria-pressed="false">P1</button>
-      <button type="button" class="l-chip" data-f="P2" aria-pressed="false">P2</button>
-      <button type="button" class="l-chip" data-f="ready" aria-pressed="false">Written</button>
     </div>
 
     <div id="list">
@@ -109,14 +90,12 @@ sitemap: false
 <script>
 (function () {
   var q = document.getElementById('q'), none = document.getElementById('none');
-  var chips = document.querySelectorAll('.l-chip'), f = '';
   function apply() {
     var term = q.value.trim().toLowerCase(), shown = 0;
     document.querySelectorAll('.l-group').forEach(function (g) {
       var any = 0;
       g.querySelectorAll('.t-row').forEach(function (r) {
-        var okF = !f || (f === 'ready' ? r.dataset.state !== 'planned' : r.dataset.pri === f);
-        var ok = okF && (!term || r.dataset.search.indexOf(term) > -1);
+        var ok = !term || r.dataset.search.indexOf(term) > -1;
         r.hidden = !ok; if (ok) any++;
       });
       g.hidden = !any; shown += any;
@@ -124,13 +103,6 @@ sitemap: false
     none.hidden = shown > 0;
   }
   q.addEventListener('input', apply);
-  chips.forEach(function (b) {
-    b.addEventListener('click', function () {
-      f = b.dataset.f;
-      chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      apply();
-    });
-  });
 })();
 </script>
 </body>
