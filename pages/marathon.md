@@ -6,14 +6,20 @@ permalink: /marathon/
 narrow: true
 ---
 
+{%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
+{%- assign stories = site.categories.running -%}
+
 <div class="list-page">
-  <a class="list-row" href="/events/2026">
-    <span class="list-date">Sep 2026</span>
+  {% for post in stories %}
+  <a class="list-row" href="{{ post.url }}">
+    <span class="list-date">{{ post.date | date: date_format }}</span>
     <span class="list-main">
-      <span class="list-title">Ladakh Marathon</span>
-      <span class="list-desc">Next on the calendar. See every race planned this year.</span>
+      <span class="list-title">{{ post.title }}</span>
+      {%- if post.excerpt %}<span class="list-desc">{{ post.excerpt | strip_html | strip }}</span>{% endif %}
     </span>
-    <span class="list-tag">2026 calendar →</span>
+    <span class="list-tag">Read the story →</span>
   </a>
-  <p class="list-foot">Stories behind the stride will appear on the <a href="/blog">blog</a>.</p>
+  {% endfor %}
+  {% if stories == nil or stories.size == 0 %}<p class="list-foot">No race stories yet.</p>{% endif %}
+  <p class="list-foot">More stories behind the stride are on the <a href="/blog">blog</a>.</p>
 </div>
