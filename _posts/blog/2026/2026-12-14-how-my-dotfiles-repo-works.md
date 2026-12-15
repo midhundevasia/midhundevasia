@@ -19,7 +19,7 @@ Nothing had been uninstalled. An installer had replaced my `~/.zshrc` with its o
 
 The real problem wasn't the installer. It was that my config files were loose files in my home folder. When one changed, nothing told me. There was no history and no backup.
 
-So I moved them all into one repo. This post explains how that system works, simply enough that you can build your own and add your own files to it. I've also published a starter version you can copy: **https://github.com/midhundevasia/dotfiles**.
+So I moved them all into one repo. This post explains how that system works, simply enough that you can build your own and add your own files to it. I've also published a starter version you can copy: the [dotfiles template on GitHub](https://github.com/midhundevasia/dotfiles).
 
 ## The idea in one sentence
 
@@ -64,7 +64,7 @@ find "$SRC" -type f | while read -r f; do
 done
 ```
 
-The full script is in the template repo. Here it is on the first run. Notice it found an existing `.zshrc` and kept a copy:
+The full script is in the [template repo](https://github.com/midhundevasia/dotfiles/blob/main/install.sh). Here it is on the first run. Notice it found an existing `.zshrc` and kept a copy:
 
 <figure>
   <img src="/assets/images/dotfiles-2026/02-install.png" alt="install.sh output: linked each file, and backed up the existing ~/.zshrc as ~/.zshrc.pre-dotfiles" loading="lazy">
@@ -201,6 +201,6 @@ Open a new terminal, and it's your setup.
 
 You don't need to move everything on day one. Make your own copy of the template, put your name in `.gitconfig`, and run `install.sh`. Then add a file whenever you next change one, and run `dotcheck` now and then.
 
-**Template:** https://github.com/midhundevasia/dotfiles. Click **Use this template**, and it's yours.
+Open the [dotfiles template on GitHub](https://github.com/midhundevasia/dotfiles), click **Use this template**, and it's yours.
 
 Once your setup is in a repo, an installer replacing a file is a two-minute fix instead of an afternoon.
